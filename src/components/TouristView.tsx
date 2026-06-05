@@ -398,13 +398,8 @@ export default function TouristView() {
       {/* Dynamic Header */}
       <header className="sticky top-4 z-40 flex items-center justify-between px-6 py-4 glass-nav rounded-2xl shadow-md border border-white/40 max-w-4xl mx-auto w-[92%] transition-all duration-300">
         <div className="flex items-center space-x-2.5">
-          <div className="w-10 h-10 p-0.5 bg-white/80 rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
-            <img 
-              src={brandLogo} 
-              alt="TuristX AI Logo" 
-              className="w-full h-full object-contain"
-              referrerPolicy="no-referrer"
-            />
+          <div className="w-10 h-10 p-2 bg-blue-600 text-white rounded-xl shrink-0 shadow-sm flex items-center justify-center">
+            <Compass className="w-6 h-6" />
           </div>
           <div>
             <h1 className="font-semibold tracking-tight text-neutral-900 text-lg">TuristX <span className="text-blue-600 font-bold">AI</span></h1>

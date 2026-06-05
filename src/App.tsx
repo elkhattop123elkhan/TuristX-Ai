@@ -203,13 +203,8 @@ function MainApp() {
             <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl"></div>
             
             <div className="text-center space-y-1 mb-6">
-              <div className="w-16 h-16 p-1.5 bg-white/90 rounded-2xl inline-block shadow-lg shadow-blue-500/5 mb-2 overflow-hidden border border-neutral-100">
-                <img 
-                  src={brandLogo} 
-                  alt="TuristX AI Logo" 
-                  className="w-full h-full object-contain"
-                  referrerPolicy="no-referrer"
-                />
+              <div className="w-16 h-16 bg-blue-600 text-white rounded-2xl inline-block shadow-lg mb-2 flex items-center justify-center">
+                <Compass className="w-8 h-8" />
               </div>
               <h2 className="font-extrabold text-2xl text-neutral-900 tracking-tight font-display">TuristX <span className="text-blue-600 font-bold">AI</span></h2>
               <p className="text-xs text-neutral-500 px-4 leading-normal">{t("subtitle")}</p>
