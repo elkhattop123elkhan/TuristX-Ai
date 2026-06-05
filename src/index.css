@@ -1,9 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background: linear-gradient(135deg, #fbf7fb 0%, #edf1fc 50%, #f6f8fd 100%);
+  min-height: 100vh;
+}
+
+/* Apple-style premium glassmorphism classes */
+.glass-card {
+  backdrop-filter: blur(32px) saturate(160%);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.glass-nav {
+  backdrop-filter: blur(40px) saturate(200%);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 /* Scalable tap feedback and smooth transitions */
@@ -18,3 +37,4 @@
 .animate-spin-slow {
   animation: spin 8s linear infinite;
 }
+

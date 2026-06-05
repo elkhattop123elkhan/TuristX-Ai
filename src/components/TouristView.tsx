@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { 
   Search, Calendar, Compass, MessageSquare, User, Briefcase, Key, Bell, Send, 
-  MapPin, CheckCircle, Clock, XCircle, ArrowRight, ShieldAlert, Sparkles, UserCheck 
+  MapPin, CheckCircle, Clock, XCircle, ArrowRight, ShieldAlert, Sparkles, UserCheck, Menu 
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "../lib/i18n";
@@ -13,44 +13,18 @@ import {
   getDocs, deleteDoc, updateDoc, serverTimestamp, orderBy, arrayUnion 
 } from "firebase/firestore";
 import { TourType, BookingType, RoomType, MessageType, NewsAnnouncementType } from "../types";
+// @ts-ignore
+import brandLogo from "../assets/images/brand_logo_turistx_1780685202289.png";
 
-// Pre-defined premium guide tour details for mock destinations
-const MOCK_DESTINATIONS = [
-  {
-    id: "dest_samarkand",
-    title: { ru: "Регистан, Самарканд", uz: "Registon, Samarqand", en: "Registan, Samarkand" },
-    desc: { 
-      ru: "Жемчужина Центральной Азии. Три величественных медресе XV-XVII веков.", 
-      uz: "Markaziy Osiyo durdonasi. XV-XVII asrlarga oid uchta muhtasham madrasa.", 
-      en: "The heart of Samarkand. Three magnificent medieval madrasahs of the 15-17th centuries." 
-    },
-    photo: "https://images.unsplash.com/photo-1627915570075-8bdac2b37c02?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dest_bukhara",
-    title: { ru: "Минарет Калян, Бухара", uz: "Minorai Kalon, Buxoro", en: "Kalyan Minaret, Bukhara" },
-    desc: { 
-      ru: "Древний символ Бухары, возвышающийся на 46 метров, построенный в 1127 году.", 
-      uz: "Buxoroning qadimiy belgisi, 1127-yilda qurilgan muhtasham 46 metrlik minora.", 
-      en: "An ancient symbol of Bukhara rising 46 meters tall, constructed in 1127." 
-    },
-    photo: "https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: "dest_khiva",
-    title: { ru: "Ичан-Кала, Хива", uz: "Ichan-Qal'a, Xiva", en: "Itchan Kala, Khiva" },
-    desc: { 
-      ru: "Уникальный город-музей под открытым небом, окруженный мощными глиняными стенами.", 
-      uz: "Baquvvat loy devorlar bilan o'ralgan ochiq osmon ostidagi noyob muzey-shahar.", 
-      en: "A unique open-air museum city protected by imposing historic defensive clay walls." 
-    },
-    photo: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80"
-  }
-];
+const translateTour = (tour: TourType, lang: "ru" | "uz" | "en") => {
+  let photo = tour.photoUrl;
+
+  return { ...tour, photoUrl: photo };
+};
 
 export default function TouristView() {
-  const { t, language } = useTranslation();
-  const [activeTab, setActiveTab] = useState<"explore" | "bookings" | "excursion" | "ai" | "profile">("explore");
+  const { t, language, setLanguage } = useTranslation();
+  const [activeTab, setActiveTab] = useState<"explore" | "bookings" | "excursion" | "ai" | "profile" | "menu">("explore");
   
   // States
   const [searchTerm, setSearchTerm] = useState("");
@@ -157,43 +131,6 @@ export default function TouristView() {
             status: "active",
             createdAt: new Date()
           });
-
-          // Seed real travel tours packages
-          await setDoc(doc(db, "tours", "tour_samarkand_premium"), {
-            id: "tour_samarkand_premium",
-            companyId: "comp_oqyol_premium",
-            title: "Легенды Древнего Самарканда (Люкс)",
-            description: "Полноценный двухдневный культурно-исторический маршрут. Архитектурный ансамбль Регистан, мавзолей Гур-Эмир, мечеть Биби-Ханым и легендарный Сиабский базар. Проживание в отеле 4*, комфортабельный трансфер и русскоязычные гиды включены в стоимость.",
-            routeDescription: "Ташкент ➔ Самарканд ➔ Регистан ➔ Гур-Эмир ➔ Базар Сиаб",
-            price: 150,
-            dates: ["2026-06-15", "2026-06-22", "2026-07-01"],
-            photoUrl: "https://images.unsplash.com/photo-1627915570075-8bdac2b37c02?auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date()
-          });
-
-          await setDoc(doc(db, "tours", "tour_bukhara_secrets"), {
-            id: "tour_bukhara_secrets",
-            companyId: "comp_oqyol_premium",
-            title: "Тайны Священной Бухары (Все включено)",
-            description: "Уникальный авторский тур по средневековым улочкам Бухары. Вы посетите великий Минарет Калян, старинную цитадель Арк, медресе Чор-Минор и площадь Ляби-Хауз. Вечер с фольклорным шоу и традиционным праздничным пловом в историческом медресе.",
-            routeDescription: "Бухара ➔ Минарет Калян ➔ Крепость Арк ➔ Чор-Минор ➔ Ляби-Хауз",
-            price: 220,
-            dates: ["2026-06-18", "2026-06-25", "2026-07-05"],
-            photoUrl: "https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date()
-          });
-
-          await setDoc(doc(db, "tours", "tour_khiva_tales"), {
-            id: "tour_khiva_tales",
-            companyId: "comp_silkroad_discovery",
-            title: "Хива – Живая Сказка Востока",
-            description: "Эксклюзивный экскурсионный маршрут в самое сердце пустыни — древнюю крепость Ичан-Кала. Знаменитый Минарет Кальта-Минар, древняя пятничная Джума-мечеть с резными деревянными колоннами, дворец Тош-Ховли и ужин на террасе с панорамным видом на закат над Хивой.",
-            routeDescription: "Хива ➔ Ичан-Кала ➔ Джума-Мечеть ➔ Тош-Ховли ➔ Закат над пустыней",
-            price: 280,
-            dates: ["2026-06-20", "2026-06-30", "2026-07-10"],
-            photoUrl: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date()
-          });
         }
       } catch (errSeeding) {
         console.warn("Seeding logic skipped/already done or network is slow:", errSeeding);
@@ -207,7 +144,9 @@ export default function TouristView() {
     });
 
     const unsubTours = onSnapshot(collection(db, "tours"), (snap) => {
-      const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as TourType));
+      const list = snap.docs
+        .map(d => ({ id: d.id, ...d.data() } as TourType))
+        .filter(t => !["tour_samarkand_premium", "tour_bukhara_secrets", "tour_khiva_tales"].includes(t.id));
       setTours(list);
     });
 
@@ -412,7 +351,6 @@ export default function TouristView() {
     setAiLoading(true);
 
     try {
-      // Map structures correctly matching our backend expectations: `contents` param array of parts
       const apiContents = updatedHistory.map(item => ({
         role: item.role,
         parts: [{ text: item.text }]
@@ -443,7 +381,7 @@ export default function TouristView() {
   };
 
   // Calculations
-  const filteredTours = tours.filter(tour => {
+  const filteredTours = tours.map(tour => translateTour(tour, language)).filter(tour => {
     const term = searchTerm.toLowerCase();
     const belongingCompany = companies.find(c => c.id === tour.companyId);
     const companyName = belongingCompany ? belongingCompany.name.toLowerCase() : "";
@@ -455,13 +393,18 @@ export default function TouristView() {
   });
 
   return (
-    <div className="flex flex-col min-h-screen bg-neutral-50 text-neutral-900 font-sans pb-20">
+    <div className="flex flex-col min-h-screen text-neutral-900 font-sans pb-28">
       
       {/* Dynamic Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-md border-b border-neutral-200">
-        <div className="flex items-center space-x-2">
-          <div className="p-2.5 bg-blue-600 rounded-xl text-white">
-            <Compass className="w-5 h-5" />
+      <header className="sticky top-4 z-40 flex items-center justify-between px-6 py-4 glass-nav rounded-2xl shadow-md border border-white/40 max-w-4xl mx-auto w-[92%] transition-all duration-300">
+        <div className="flex items-center space-x-2.5">
+          <div className="w-10 h-10 p-0.5 bg-white/80 rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
+            <img 
+              src={brandLogo} 
+              alt="TuristX AI Logo" 
+              className="w-full h-full object-contain"
+              referrerPolicy="no-referrer"
+            />
           </div>
           <div>
             <h1 className="font-semibold tracking-tight text-neutral-900 text-lg">TuristX <span className="text-blue-600 font-bold">AI</span></h1>
@@ -475,7 +418,7 @@ export default function TouristView() {
             <button 
               id="btn_notifications"
               onClick={() => setShowNotificationInbox(!showNotificationInbox)}
-              className="p-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 rounded-full transition relative"
+              className="p-2 bg-white/50 hover:bg-white/80 text-neutral-600 hover:text-neutral-900 rounded-full transition relative border border-white/60"
             >
               <Bell className="w-5 h-5" />
               {notifications.length > 0 && (
@@ -520,32 +463,6 @@ export default function TouristView() {
               exit={{ opacity: 0, y: -15 }}
               className="space-y-6"
             >
-              {/* Header Showcase */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mr-6 -mt-6 w-36 h-36 bg-white/10 rounded-full blur-2xl"></div>
-                <div className="absolute bottom-0 left-0 -ml-6 -mb-6 w-36 h-36 bg-blue-500/20 rounded-full blur-2xl"></div>
-                <span className="bg-white/25 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase mb-3 inline-block">Explore Central Asia</span>
-                <h2 className="text-2xl font-bold tracking-tight mb-2 leading-tight">{t("welcome")}</h2>
-                <p className="text-xs text-blue-100 max-w-md leading-relaxed">{t("subtitle")}</p>
-              </div>
-
-              {/* Dynamic Attractions Row */}
-              <div className="space-y-3">
-                <h3 className="font-bold text-neutral-800 text-lg tracking-tight">Историческое Наследие</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {MOCK_DESTINATIONS.map(item => (
-                    <div key={item.id} className="flex flex-col bg-white border border-neutral-200/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
-                      <img src={item.photo} alt={item.title[language as "ru"]} className="h-36 w-full object-cover" />
-                      <div className="p-3.5 space-y-1 bg-white">
-                        <h4 className="font-bold text-xs uppercase text-blue-600 tracking-wider">Spot highlight</h4>
-                        <h5 className="font-semibold text-neutral-800 text-sm">{item.title[language as "ru"] || item.title.ru}</h5>
-                        <p className="text-xs text-neutral-500 line-clamp-3 leading-relaxed mt-1">{item.desc[language as "ru"] || item.desc.ru}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               {/* Search Widget */}
               <div className="relative">
                 <Search className="absolute left-4 top-3.5 text-neutral-400 w-5 h-5" />
@@ -554,21 +471,21 @@ export default function TouristView() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={t("searchPlaceholder")}
-                  className="w-full bg-white border border-neutral-200 text-neutral-800 pl-12 pr-4 py-3 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition text-sm font-medium"
+                  className="w-full glass-card text-neutral-800 pl-12 pr-4 py-3 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition text-sm font-semibold placeholder-neutral-400 border border-white/40 shadow-sm"
                 />
               </div>
 
               {/* Live Tours Flow */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-neutral-800 text-lg tracking-tight">Доступные туры от Агентств</h3>
-                  <span className="text-xs text-neutral-400 font-semibold uppercase">{filteredTours.length} tours found</span>
+                  <h3 className="font-bold text-neutral-800 text-lg tracking-tight">{t("availableTours")}</h3>
+                  <span className="text-xs text-neutral-400 font-semibold uppercase">{filteredTours.length} {t("toursFound")}</span>
                 </div>
 
                 {filteredTours.length === 0 ? (
-                  <div className="bg-white border rounded-2xl p-8 text-center">
-                    <Compass className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
-                    <p className="text-sm text-neutral-500">Туров не найдено. Попробуйте сменить запрос.</p>
+                  <div className="glass-card rounded-2xl p-8 text-center border border-white/45 shadow-sm">
+                    <Compass className="w-10 h-10 text-neutral-350 mx-auto mb-2" />
+                    <p className="text-sm text-neutral-500">{t("noToursFound")}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
@@ -578,22 +495,22 @@ export default function TouristView() {
                       if (isFrozen) return null; // Frozen companies are hidden!
 
                       return (
-                        <div key={tour.id} className="bg-white border border-neutral-200 rounded-2xl p-4 flex flex-col md:flex-row gap-4 shadow-sm hover:shadow-md transition relative">
+                        <div key={tour.id} className="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-4 shadow-sm hover:shadow-md transition relative duration-350 border border-white/45">
                           {tour.photoUrl && (
-                            <img src={tour.photoUrl} alt={tour.title} className="md:w-36 h-28 object-cover rounded-xl shrink-0" />
+                            <img src={tour.photoUrl} alt={tour.title} className="md:w-36 h-28 object-cover rounded-xl shrink-0 shadow-sm border border-neutral-100" referrerPolicy="no-referrer" />
                           )}
                           <div className="flex-grow flex flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between">
-                                <span className="bg-blue-500/10 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                <span className="bg-blue-500/10 text-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase border border-blue-500/10">
                                   {agency ? agency.name : "Company"}
                                 </span>
-                                <span className="font-bold text-lg text-blue-600">${tour.price}</span>
+                                <span className="font-black text-lg text-blue-600 font-display">${tour.price}</span>
                               </div>
-                              <h4 className="font-bold text-neutral-800 text-sm mt-1 leading-tight">{tour.title}</h4>
+                              <h4 className="font-bold text-neutral-800 text-sm mt-1 leading-tight font-display">{tour.title}</h4>
                               <p className="text-xs text-neutral-500 line-clamp-2 mt-1">{tour.description}</p>
                               {tour.routeDescription && (
-                                <p className="text-[10px] text-neutral-400 mt-1 italic">Маршрут: {tour.routeDescription}</p>
+                                <p className="text-[10px] text-neutral-400 mt-1 italic font-mono">{t("route")}: {tour.routeDescription}</p>
                               )}
                             </div>
 
@@ -602,7 +519,7 @@ export default function TouristView() {
                                 setSelectedTour(tour);
                                 setBookingDate(tour.dates[0] || "");
                               }}
-                              className="self-start mt-3 px-4 py-1.5 bg-neutral-900 border border-neutral-900 hover:bg-neutral-800 text-white rounded-xl text-xs font-semibold scale-active transition"
+                              className="self-start mt-3 px-5 py-2 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold scale-active transition shadow-sm hover:shadow-md"
                             >
                               {t("bookNow")}
                             </button>
@@ -689,6 +606,13 @@ export default function TouristView() {
               exit={{ opacity: 0, y: -15 }}
               className="space-y-6"
             >
+              <button 
+                onClick={() => setActiveTab("menu")} 
+                className="flex items-center space-x-1.5 text-xs text-neutral-600 hover:text-neutral-900 bg-white/60 border border-white/50 backdrop-blur px-3.5 py-2 rounded-xl transition scale-active shadow-sm font-bold"
+              >
+                ← Вернуться в Меню
+              </button>
+
               {!activeRoom ? (
                 <div className="bg-white border rounded-3xl p-6 shadow-sm space-y-4">
                   <div className="text-center py-4">
@@ -964,6 +888,13 @@ export default function TouristView() {
               exit={{ opacity: 0, y: -15 }}
               className="space-y-6"
             >
+              <button 
+                onClick={() => setActiveTab("menu")} 
+                className="flex items-center space-x-1.5 text-xs text-neutral-600 hover:text-neutral-900 bg-white/60 border border-white/50 backdrop-blur px-3.5 py-2 rounded-xl transition scale-active shadow-sm font-bold"
+              >
+                ← Вернуться в Меню
+              </button>
+
               <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight flex items-center gap-2">
                 <User className="w-5 h-5 text-blue-600" />
                 Настройки личного профиля
@@ -1037,6 +968,27 @@ export default function TouristView() {
                       className="w-full bg-neutral-50 border border-neutral-200 text-neutral-800 px-3 py-2 rounded-xl text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none focus:bg-white transition"
                     />
                   </div>
+
+                  {/* System UI & Interface Language section */}
+                  <div className="space-y-1.5 sm:col-span-2 pt-2 border-t border-neutral-100">
+                    <label className="text-[10px] uppercase font-bold text-neutral-400">{t("selectLang") || "Язык интерфейса"}</label>
+                    <div className="flex gap-2 mt-1">
+                      {(["ru", "uz", "en"] as const).map(lang => (
+                        <button 
+                          key={lang}
+                          type="button"
+                          onClick={() => setLanguage(lang)}
+                          className={`flex-1 py-2.5 rounded-xl text-xs font-bold uppercase transition scale-active border ${
+                            language === lang 
+                              ? "bg-neutral-900 border-neutral-900 text-white shadow-sm" 
+                              : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+                          }`}
+                        >
+                          {lang === "ru" ? "Русский" : lang === "uz" ? "O'zbekcha" : "English"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="pt-2 flex justify-between">
@@ -1055,6 +1007,114 @@ export default function TouristView() {
                   </button>
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {/* VIEW: EXTRA MENU (BENTO) */}
+          {activeTab === "menu" && (
+            <motion.div 
+              key="menu" 
+              initial={{ opacity: 0, y: 15 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              exit={{ opacity: 0, y: -15 }}
+              className="space-y-6 max-w-xl mx-auto"
+            >
+              <div className="text-center space-y-1">
+                <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Навигация & Настройки</span>
+                <h2 className="font-extrabold text-neutral-950 text-xl tracking-tight leading-none">Разделы Системы</h2>
+              </div>
+
+              {/* Glass User Profile Welcome Header Card */}
+              <div className="glass-card rounded-3xl p-5 shadow-sm border border-white/50 flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="w-12 h-12 bg-neutral-950 text-white rounded-full flex items-center justify-center font-bold text-lg select-none">
+                    {profFirstName[0] || user?.email?.[0] || "U"}
+                  </div>
+                  <div>
+                    <div className="flex items-center space-x-2">
+                      <h4 className="font-bold text-sm text-neutral-900">{profFirstName || "Путешественник"} {profLastName}</h4>
+                      <span className="bg-blue-500/10 text-blue-600 text-[8px] font-bold uppercase px-1.5 py-0.5 rounded border border-blue-500/10">Tourist</span>
+                    </div>
+                    <p className="text-xs text-neutral-500 mt-0.5">{user?.email}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bento Grid layout with interactive Apple-style rows */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                {/* 1. Excursion shortcut Button */}
+                <button 
+                  onClick={() => setActiveTab("excursion")}
+                  className="glass-card text-left p-5 rounded-3xl hover:bg-white/60 transition duration-350 scale-active border border-white/50 flex flex-col justify-between min-h-[140px] shadow-sm relative group overflow-hidden"
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="p-3 bg-blue-600 text-white rounded-2xl shadow-md transition-all">
+                      <Key className="w-5 h-5" />
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-neutral-400" />
+                  </div>
+                  <div className="mt-4">
+                    <h5 className="font-extrabold text-neutral-900 text-sm">Активная экскурсия</h5>
+                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">Подключиться к live-сопровождению от вашего гида</p>
+                  </div>
+                </button>
+
+                {/* 2. Profile and Settings shortcut Button */}
+                <button 
+                  onClick={() => setActiveTab("profile")}
+                  className="glass-card text-left p-5 rounded-3xl hover:bg-white/60 transition duration-350 scale-active border border-white/50 flex flex-col justify-between min-h-[140px] shadow-sm relative group overflow-hidden"
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="p-3 bg-indigo-600 text-white rounded-2xl shadow-md transition-all">
+                      <User className="w-5 h-5" />
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-neutral-400" />
+                  </div>
+                  <div className="mt-4">
+                    <h5 className="font-extrabold text-neutral-900 text-sm">Личный кабинет</h5>
+                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">Личные данные и ФИО для корректного резерва туров</p>
+                  </div>
+                </button>
+
+              </div>
+
+              {/* Onboard Language Switch and Sign Out Card */}
+              <div className="glass-card rounded-3xl p-5 border border-white/50 space-y-4 shadow-sm select-none">
+                <div className="space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-neutral-400">Язык интерфейса / Тил</span>
+                  <div className="flex gap-2">
+                    {(["ru", "uz", "en"] as const).map(lang => (
+                      <button 
+                        key={lang}
+                        type="button"
+                        onClick={() => setLanguage(lang)}
+                        className={`flex-1 py-2 rounded-xl text-xs font-bold uppercase transition scale-active border ${
+                          language === lang 
+                            ? "bg-neutral-950 border-neutral-950 text-white shadow-sm" 
+                            : "bg-white/60 border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+                        }`}
+                      >
+                        {lang === "ru" ? "Русский" : lang === "uz" ? "O'zbek" : "English"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-neutral-200/50 flex justify-between items-center">
+                  <div>
+                    <h5 className="font-bold text-[11px] text-neutral-400 uppercase tracking-wider">Выход из аккаунта</h5>
+                    <p className="text-[10px] text-neutral-500 leading-snug">Завершить текущий сеанс на устройстве</p>
+                  </div>
+                  <button 
+                    onClick={() => auth.signOut()}
+                    className="px-4 py-2 bg-red-500/10 hover:bg-red-500 hover:text-white text-red-600 rounded-xl text-xs font-extrabold transition scale-active"
+                  >
+                    Выйти
+                  </button>
+                </div>
+              </div>
+
             </motion.div>
           )}
 
@@ -1156,15 +1216,15 @@ export default function TouristView() {
       </AnimatePresence>
 
       {/* iOS styled Fixed Navigation Bottom-Bar */}
-      <nav id="bottom_nav" className="fixed bottom-0 left-0 right-0 z-30 bg-white/80 backdrop-blur-md border-t border-neutral-200/80 max-w-lg mx-auto rounded-t-2xl shadow-xl flex items-center justify-around py-3 px-2 safe-bottom">
+      <nav id="bottom_nav" className="fixed bottom-4 left-4 right-4 z-40 glass-nav border border-white/40 max-w-md mx-auto rounded-2xl shadow-lg flex items-center justify-around py-3 px-2 safe-bottom transition-all duration-300">
         <button 
           onClick={() => setActiveTab("explore")}
           className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
             activeTab === "explore" ? "text-blue-600" : "text-neutral-400"
           }`}
         >
-          <Compass className="w-5 h-5" />
-          <span className="text-[9px]">{t("touristExplore")}</span>
+          <Compass className="w-5 h-5 pointer-events-none" />
+          <span className="text-[9px] pointer-events-none">{t("touristExplore")}</span>
         </button>
 
         <button 
@@ -1173,18 +1233,8 @@ export default function TouristView() {
             activeTab === "bookings" ? "text-blue-600" : "text-neutral-400"
           }`}
         >
-          <Calendar className="w-5 h-5" />
-          <span className="text-[9px]">{t("touristBookings")}</span>
-        </button>
-
-        <button 
-          onClick={() => setActiveTab("excursion")}
-          className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "excursion" ? "text-blue-600" : "text-neutral-400"
-          }`}
-        >
-          <Key className="w-5 h-5" />
-          <span className="text-[9px]">{t("touristExcursion")}</span>
+          <Calendar className="w-5 h-5 pointer-events-none" />
+          <span className="text-[9px] pointer-events-none">{t("touristBookings")}</span>
         </button>
 
         <button 
@@ -1193,18 +1243,18 @@ export default function TouristView() {
             activeTab === "ai" ? "text-blue-600" : "text-neutral-400"
           }`}
         >
-          <MessageSquare className="w-5 h-5" />
-          <span className="text-[9px]">TuristX AI</span>
+          <MessageSquare className="w-5 h-5 pointer-events-none" />
+          <span className="text-[9px] pointer-events-none">TuristX AI</span>
         </button>
 
         <button 
-          onClick={() => setActiveTab("profile")}
+          onClick={() => setActiveTab("menu")}
           className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "profile" ? "text-blue-600" : "text-neutral-400"
+            activeTab === "menu" || activeTab === "excursion" || activeTab === "profile" ? "text-blue-600" : "text-neutral-400"
           }`}
         >
-          <User className="w-5 h-5" />
-          <span className="text-[9px]">{t("touristProfile")}</span>
+          <Menu className="w-5 h-5 pointer-events-none" />
+          <span className="text-[9px] pointer-events-none">Еще</span>
         </button>
       </nav>
 

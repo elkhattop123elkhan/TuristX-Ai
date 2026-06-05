@@ -11,6 +11,8 @@ import {
   onSnapshot, query, orderBy, serverTimestamp, getDocs
 } from "firebase/firestore";
 import { RoomType, MessageType, NewsAnnouncementType, ParticipantType, PlaceStop } from "../types";
+// @ts-ignore
+import brandLogo from "../assets/images/brand_logo_turistx_1780685202289.png";
 
 // Helper function to generate an 8-character random alphanumeric string
 function generateRoomCode(): string {
@@ -266,9 +268,16 @@ export default function GuideView() {
     <div className="flex flex-col min-h-screen bg-neutral-50 text-neutral-900 font-sans pb-10">
       
       {/* Header component */}
-      <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight mb-4 flex items-center gap-2">
-        <ShieldCheck className="w-6 h-6 text-blue-600" />
-        {t("guideDashboard")}
+      <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight mb-4 flex items-center gap-2.5">
+        <div className="w-10 h-10 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-200 flex items-center justify-center overflow-hidden">
+          <img 
+            src={brandLogo} 
+            alt="TuristX AI Logo" 
+            className="w-full h-full object-contain"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+        <span>{t("guideDashboard")}</span>
       </h2>
 
       {!showActiveRoomConsole ? (

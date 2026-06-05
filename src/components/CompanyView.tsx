@@ -11,6 +11,8 @@ import {
   deleteDoc, updateDoc, getDocs, getDoc 
 } from "firebase/firestore";
 import { TourType, BookingType, UserProfile, CompanyType } from "../types";
+// @ts-ignore
+import brandLogo from "../assets/images/brand_logo_turistx_1780685202289.png";
 
 export default function CompanyView() {
   const { t } = useTranslation();
@@ -262,8 +264,13 @@ export default function CompanyView() {
       
       {/* Brand Header */}
       <div className="flex items-center space-x-2.5 pb-4 mb-4 border-b">
-        <div className="p-2.5 bg-blue-600 rounded-2xl text-white">
-          <Award className="w-6 h-6" />
+        <div className="w-10 h-10 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-200 flex items-center justify-center overflow-hidden">
+          <img 
+            src={brandLogo} 
+            alt="TuristX AI Logo" 
+            className="w-full h-full object-contain"
+            referrerPolicy="no-referrer"
+          />
         </div>
         <div>
           <h2 className="font-extrabold text-neutral-900 text-lg leading-tight">
@@ -752,7 +759,7 @@ export default function CompanyView() {
                       </div>
                       <div>
                         <span className="text-[9px] text-neutral-400 font-bold uppercase block">{t("analyticsSales")}</span>
-                        <h4 className="font-black text-neutral-850 text-base">${inboundBookings.filter(b => b.status === "approved").reduce((acc, current) => acc + (current.price || 0), 0)}</h4>
+                        <h4 className="font-black text-neutral-800 text-base">${inboundBookings.filter(b => b.status === "approved").reduce((acc, current) => acc + (current.price || 0), 0)}</h4>
                       </div>
                     </div>
 
@@ -762,7 +769,7 @@ export default function CompanyView() {
                       </div>
                       <div>
                         <span className="text-[9px] text-neutral-400 font-bold uppercase block">{t("analyticsActiveUsers")}</span>
-                        <h4 className="font-black text-neutral-850 text-base">{guidesList.length + 1} Агентов</h4>
+                        <h4 className="font-black text-neutral-800 text-base">{guidesList.length + 1} Агентов</h4>
                       </div>
                     </div>
 

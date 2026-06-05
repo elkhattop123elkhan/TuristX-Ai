@@ -21,16 +21,14 @@ import GuideView from "./components/GuideView";
 import CompanyView from "./components/CompanyView";
 import AdminView from "./components/AdminView";
 import { UserProfile, UserRole } from "./types";
+// @ts-ignore
+import brandLogo from "./assets/images/brand_logo_turistx_1780685202289.png";
 
 function MainApp() {
   const { t, language, setLanguage } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // Platform selection state
-  const [platform, setPlatform] = useState<"desktop" | "mobile">("desktop");
-  const [copyFeedback, setCopyFeedback] = useState(false);
 
   // Onboarding registration form states
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -181,100 +179,11 @@ function MainApp() {
     }
   };
 
-  // Dynamic quick-copy URL for Mobile Simulators
-  const handleCopyAppUrl = () => {
-    const currentUrl = window.location.href;
-    navigator.clipboard.writeText(currentUrl);
-    setCopyFeedback(true);
-    setTimeout(() => setCopyFeedback(false), 3000);
-  };
-
   return (
-    <div className="min-h-screen bg-neutral-100/40 text-neutral-900 overflow-x-hidden antialiased flex flex-col justify-between">
+    <div className="min-h-screen bg-transparent text-neutral-900 overflow-x-hidden antialiased flex flex-col justify-between">
       
-      {/* Top Banner Switchers (Language selector and PC/Mobile switcher options) */}
-      <div className="bg-white border-b border-neutral-200 py-3 px-6 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-5xl mx-auto w-full rounded-b-2xl shadow-sm z-30">
-        
-        {/* PC and Mobile Platform Switcher Row */}
-        <div className="flex items-center space-x-2 select-none">
-          <button 
-            id="tab_platform_desktop"
-            onClick={() => setPlatform("desktop")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 ${
-              platform === "desktop" ? "bg-neutral-900 border text-white" : "hover:bg-neutral-100 text-neutral-600"
-            }`}
-          >
-            <Laptop className="w-4 h-4" />
-            <span>{t("desktop")}</span>
-          </button>
-          
-          <button 
-            id="tab_platform_mobile"
-            onClick={() => setPlatform("mobile")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 ${
-              platform === "mobile" ? "bg-neutral-900 border text-white" : "hover:bg-neutral-100 text-neutral-600"
-            }`}
-          >
-            <Smartphone className="w-4 h-4" />
-            <span>{t("mobileApp")}</span>
-          </button>
-        </div>
-
-        {/* Language Selection Buttons */}
-        <div className="flex items-center space-x-1 select-none">
-          {(["ru", "uz", "en"] as Language[]).map(lang => (
-            <button 
-              key={lang}
-              onClick={() => setLanguage(lang)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-black uppercase transition ${
-                language === lang ? "bg-blue-600 text-white" : "hover:bg-neutral-100 text-neutral-500"
-              }`}
-            >
-              {lang}
-            </button>
-          ))}
-        </div>
-
-      </div>
-
       <div className="flex-grow flex items-center justify-center p-4">
         
-        {/* IFRAME / SMARTPHONE SIMULATION CONSTRAINTS DISPLAY IN MOBILE MODE */}
-        {platform === "mobile" && !user && (
-          <div className="max-w-md w-full bg-white border border-neutral-200 rounded-3xl p-6 shadow-xl text-center space-y-4">
-            <div className="p-3 bg-blue-50 text-blue-600 rounded-full inline-block">
-              <Smartphone className="w-7 h-7" />
-            </div>
-            <h3 className="font-extrabold text-neutral-950 text-base">Как запустить Мобильное Приложение?</h3>
-            
-            <div className="text-left space-y-2 text-xs text-neutral-600 leading-relaxed bg-neutral-50 p-4 rounded-2xl border">
-              <p className="font-semibold text-neutral-800">Инструкция по открытию внешнего окна для OAuth:</p>
-              <p>1. Скопируйте ссылку на данное веб-приложение ниже.</p>
-              <p>2. Откройте ее в новой вкладке вашего внешнего браузера.</p>
-              <p>3. Выберите "Вход через Google" (или быстрый демо-вход) для мгновенного входа в Личный Кабинет.</p>
-            </div>
-
-            <div className="space-y-2">
-              <button 
-                onClick={handleCopyAppUrl}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold scale-active transition flex items-center justify-center gap-1.5"
-              >
-                {copyFeedback ? (
-                  <>
-                    <CheckCircle className="w-4 h-4" />
-                    <span>Ссылка скопирована!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>Скопировать URL приложения</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* LOADING STATE VIEW */}
         {loading && (
           <div className="text-center space-y-2 p-12">
@@ -284,21 +193,26 @@ function MainApp() {
         )}
 
         {/* AUTH FORMS (LOGIN / ONBOARDING ROUTER) */}
-        {!loading && !user && platform === "desktop" && (
+        {!loading && !user && (
           <motion.div 
             initial={{ opacity: 0, scale: 0.97 }} 
             animate={{ opacity: 1, scale: 1 }} 
-            className="w-full max-w-sm bg-white border border-neutral-200 rounded-3xl p-6 shadow-2xl relative overflow-hidden"
+            className="w-full max-w-sm glass-nav rounded-3xl p-8 shadow-2xl relative overflow-hidden text-center border border-white/50"
           >
             {/* Branding Accent */}
             <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl"></div>
             
             <div className="text-center space-y-1 mb-6">
-              <div className="p-3 bg-blue-600 rounded-2xl text-white inline-block shadow-lg shadow-blue-500/15 mb-2">
-                <Compass className="w-6 h-6" />
+              <div className="w-16 h-16 p-1.5 bg-white/90 rounded-2xl inline-block shadow-lg shadow-blue-500/5 mb-2 overflow-hidden border border-neutral-100">
+                <img 
+                  src={brandLogo} 
+                  alt="TuristX AI Logo" 
+                  className="w-full h-full object-contain"
+                  referrerPolicy="no-referrer"
+                />
               </div>
-              <h2 className="font-black text-xl text-neutral-900 tracking-tight">TuristX <span className="text-blue-600 font-black">AI</span></h2>
-              <p className="text-xs text-neutral-400 px-4 leading-normal">{t("subtitle")}</p>
+              <h2 className="font-extrabold text-2xl text-neutral-900 tracking-tight font-display">TuristX <span className="text-blue-600 font-bold">AI</span></h2>
+              <p className="text-xs text-neutral-500 px-4 leading-normal">{t("subtitle")}</p>
             </div>
 
             {/* Main Auth Buttons */}
@@ -306,7 +220,7 @@ function MainApp() {
               <button 
                 id="btn_google_auth"
                 onClick={signInWithGoogle}
-                className="w-full py-3.5 border border-neutral-200/80 bg-neutral-900 hover:bg-neutral-800 text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2.5 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
+                className="w-full py-3.5 border border-white/60 bg-neutral-950 hover:bg-neutral-900 text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2.5 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
               >
                 {/* Visual Vector Google-colored G Icon */}
                 <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 shrink-0">
@@ -414,8 +328,8 @@ function MainApp() {
           </motion.div>
         )}
 
-        {/* MAIN MODULES PORTAL CHANGER (AUTHENTICATED DESKTOP ROUTING MATRIX) */}
-        {!loading && user && !needsOnboarding && platform === "desktop" && profile && (
+        {/* MAIN MODULES PORTAL CHANGER (AUTHENTICATED ROUTING MATRIX) */}
+        {!loading && user && !needsOnboarding && profile && (
           <div className="w-full max-w-4xl">
             
             {/* Frozen lockout security catch */}
@@ -434,19 +348,6 @@ function MainApp() {
               </div>
             ) : (
               <div className="space-y-4">
-                {/* Visual identity top status bar */}
-                <div className="bg-white border rounded-2xl p-3 px-5 flex items-center justify-between shadow-sm select-none">
-                  <div className="flex items-center space-x-2 text-xs">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                    <span className="text-neutral-500 font-semibold uppercase tracking-wider text-[10px]">Вход выполнен как:</span>
-                    <span className="font-bold text-neutral-800">{user.email}</span>
-                  </div>
-
-                  <span className="bg-blue-600/15 text-blue-600 text-[9px] font-black uppercase px-2 py-0.5 rounded-full border border-blue-100">
-                    Role: {profile.role}
-                  </span>
-                </div>
-
                 {/* Main dynamic roles subviews routing */}
                 {profile.role === "tourist" && <TouristView />}
                 {profile.role === "guide" && <GuideView />}

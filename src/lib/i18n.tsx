@@ -122,7 +122,17 @@ export const translations = {
     allTours: "Всего туров",
     bookingsCount: "Общих броней",
     statsTitle: "Статистика Системы",
-    emptyList: "Список пуст"
+    emptyList: "Список пуст",
+    availableTours: "Доступные туры от Агентств",
+    toursFound: "найдено туров",
+    route: "Маршрут",
+    bookingFinished: "Бронирование завершено!",
+    bookingFinishedDesc: "Sayohat/Тур зарезервирован. Мы оповестили туристическое агентство и гида.",
+    priceLimit: "Лимит стоимости",
+    perPerson: "на человека",
+    noToursFound: "Туров не найдено. Попробуйте сменить запрос.",
+    profileUpdatedSuccessful: "Профиль успешно обновлен!",
+    completeRegistration: "Завершить регистрацию"
   },
   uz: {
     title: "TuristX AI",
@@ -243,7 +253,17 @@ export const translations = {
     allTours: "Turlar soni",
     bookingsCount: "Umumiy buyurtmalar",
     statsTitle: "Tizim statistikasi",
-    emptyList: "Ro'yxat bo'sh"
+    emptyList: "Ro'yxat bo'sh",
+    availableTours: "Agentliklarning mavjud turlari",
+    toursFound: "ta tur topildi",
+    route: "Yo'nalish",
+    bookingFinished: "Band qilish yakunlandi!",
+    bookingFinishedDesc: "Sayohat/Тур muvaffaqiyatli band qilindi. Biz agentlik va gidni xabardor qildik.",
+    priceLimit: "Narx chegarasi",
+    perPerson: "kishi boshiga",
+    noToursFound: "Turlar topilmadi. Qidiruv so'zini o'zgartirib ko'ring.",
+    profileUpdatedSuccessful: "Profil muvaffaqiyatli yangilandi!",
+    completeRegistration: "Ro'yxatdan o'tishni yakunlash"
   },
   en: {
     title: "TuristX AI",
@@ -364,7 +384,17 @@ export const translations = {
     allTours: "Tours created",
     bookingsCount: "Total bookings",
     statsTitle: "System Global Stats",
-    emptyList: "List is empty"
+    emptyList: "List is empty",
+    availableTours: "Available Tour Packages",
+    toursFound: "tours found",
+    route: "Route",
+    bookingFinished: "Booking Completed!",
+    bookingFinishedDesc: "The tour package is reserved. We notified the travel agency and guide.",
+    priceLimit: "Price limit",
+    perPerson: "per person",
+    noToursFound: "No tours found. Try another search query.",
+    profileUpdatedSuccessful: "Profile updated successfully!",
+    completeRegistration: "Complete Registration"
   }
 };
 
