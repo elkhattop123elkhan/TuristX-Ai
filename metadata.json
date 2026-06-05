@@ -1,0 +1,6 @@
+{
+  "name": "TuristX AI",
+  "description": "Premium travel platform and real-time interactive tour guide tracking app with AI itinerary helper",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

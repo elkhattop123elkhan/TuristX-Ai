@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role and contact information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The user ID (UID)" },
+        "firstName": { "type": "string", "description": "First name of the user" },
+        "lastName": { "type": "string", "description": "Last name of the user" },
+        "birthYear": { "type": "integer", "description": "Birth year of the user" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "Gender of the user" },
+        "phoneOrTelegram": { "type": "string", "description": "Contact phone or Telegram username" },
+        "role": { "type": "string", "enum": ["tourist", "guide", "company", "admin"], "description": "User role" },
+        "status": { "type": "string", "enum": ["active", "frozen"], "description": "Account status" },
+        "companyId": { "type": "string", "description": "The ID of the company this guide belongs to (optional)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["id", "firstName", "lastName", "role", "status", "createdAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Company registration and settings managed by super-admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Company ID" },
+        "name": { "type": "string", "description": "Name of the tourism company" },
+        "representativeName": { "type": "string", "description": "Name of the company representative" },
+        "email": { "type": "string", "format": "email", "description": "Representative email used for authentication" },
+        "status": { "type": "string", "enum": ["active", "frozen"], "description": "Frozen companies are hidden, and their tours are canceled" },
+        "socials": { "type": "object", "description": "Social links (telegram, whatsapp, website, phone)" },
+        "priceLists": { "type": "array", "items": { "type": "string" }, "description": "Quick price items or descriptions" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["id", "name", "representativeName", "email", "status", "createdAt"]
+    },
+    "Tour": {
+      "title": "Tour",
+      "description": "Tour package created by a company",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Tour ID" },
+        "companyId": { "type": "string", "description": "ID of the company owner" },
+        "title": { "type": "string", "description": "Tour title" },
+        "description": { "type": "string", "description": "Detailed tour description" },
+        "routeDescription": { "type": "string", "description": "Path and route overview" },
+        "photoUrl": { "type": "string", "description": "Direct image URL" },
+        "price": { "type": "number", "description": "Price per person" },
+        "dates": { "type": "array", "items": { "type": "string" }, "description": "Available booking dates" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["id", "companyId", "title", "description", "price", "dates", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Booking request made by a tourist for a specific tour",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Booking document ID" },
+        "tourId": { "type": "string", "description": "ID of the tour being booked" },
+        "touristId": { "type": "string", "description": "UID of the tourist" },
+        "touristName": { "type": "string", "description": "Full name of the tourist" },
+        "touristPhone": { "type": "string", "description": "Phone number or telegram username" },
+        "date": { "type": "string", "description": "The selected booking date" },
+        "price": { "type": "number", "description": "Total price of the booking" },
+        "status": { "type": "string", "enum": ["pending", "approved", "cancelled"], "description": "Booking approval status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Booking creation date" }
+      },
+      "required": ["id", "tourId", "touristId", "touristName", "touristPhone", "date", "price", "status", "createdAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "An active real-time excursion room managed by a guide",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The 8-character unique alphanumeric room ID" },
+        "guideId": { "type": "string", "description": "UID of the guide" },
+        "guideName": { "type": "string", "description": "Full name of the guide" },
+        "companyId": { "type": "string", "description": "ID of the company this guide represents" },
+        "status": { "type": "string", "enum": ["active", "completed"], "description": "Excursion status" },
+        "route": { "type": "array", "items": { "type": "object" }, "description": "List of places/stops with times and photos" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["id", "guideId", "guideName", "companyId", "status", "route", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message inside a live excursion room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Message ID" },
+        "senderId": { "type": "string", "description": "UID of the speaker" },
+        "senderName": { "type": "string", "description": "Formatted name of the sender" },
+        "senderRole": { "type": "string", "description": "Role of the sender (tourist/guide)" },
+        "text": { "type": "string", "description": "Message body" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of transmission" }
+      },
+      "required": ["id", "senderId", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "NewsAnnouncement": {
+      "title": "NewsAnnouncement",
+      "description": "Real-time announcement published by the guide inside a room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Notification ID" },
+        "text": { "type": "string", "description": "Announcement contents" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Publication timestamp" }
+      },
+      "required": ["id", "text", "createdAt"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Tourist currently active in the guide room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Tourist UID" },
+        "name": { "type": "string", "description": "A tourist's full name" },
+        "phoneOrTelegram": { "type": "string", "description": "Contact info" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Timestamp of connection" }
+      },
+      "required": ["id", "name", "joinedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Registered tourist, guide, company representative, or admin accounts"
+    },
+    "companies/{companyId}": {
+      "schema": "Company",
+      "description": "tourism agencies registered by admins"
+    },
+    "tours/{tourId}": {
+      "schema": "Tour",
+      "description": "available tour and package offerings"
+    },
+    "bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "user tickets and excursion bookings"
+    },
+    "rooms/{roomId}": {
+      "schema": "Room",
+      "description": "excursion groups created dynamically by guides"
+    },
+    "rooms/{roomId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "chat messages relating to an excursion"
+    },
+    "rooms/{roomId}/news/{newsId}": {
+      "schema": "NewsAnnouncement",
+      "description": "news publications and pins created by guide"
+    },
+    "rooms/{roomId}/participants/{participantId}": {
+      "schema": "Participant",
+      "description": "registered members in a live session"
+    }
+  }
+}
