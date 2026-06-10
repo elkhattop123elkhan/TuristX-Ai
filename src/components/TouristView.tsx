@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   Search, Calendar, Compass, MessageSquare, User, Briefcase, Key, Bell, Send, 
-  MapPin, CheckCircle, Clock, XCircle, ArrowRight, ShieldAlert, Sparkles, UserCheck, Menu 
+  MapPin, CheckCircle, Clock, XCircle, ArrowRight, ShieldAlert, Sparkles, UserCheck, Menu,
+  ChevronUp, ChevronDown, History, Plus, Trash2, Globe, Mic, Volume2, Languages
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "../lib/i18n";
@@ -55,12 +56,92 @@ export default function TouristView() {
   const [notifications, setNotifications] = useState<Array<{ id: string; text: string; time: Date }>>([]);
   const [showNotificationInbox, setShowNotificationInbox] = useState(false);
 
-  // AI assistant chat state
-  const [aiChat, setAiChat] = useState<Array<{ role: "user" | "model"; text: string }>>([
-    { role: "model", text: t("aiGreeting") }
-  ]);
+  // Persistent Multi-Chat Thread Management
+  const [chatThreads, setChatThreads] = useState<Array<{
+    id: string;
+    title: string;
+    messages: Array<{ role: "user" | "model"; text: string }>;
+    updatedAt: string;
+  }>>(() => {
+    try {
+      const saved = localStorage.getItem("turistx_chat_threads");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {
+      console.error("Error loading chat threads", e);
+    }
+    return [{
+      id: "thread_default",
+      title: "Диалог с гидом",
+      messages: [{ role: "model" as const, text: "Привет! Я TuristX AI, ваш персональный чат-ассистент. Помогу спланировать поездку, выбрать лучшие места в Узбекистане и мире, а также найти хорошую компанию. Спросите меня о чем угодно!" }],
+      updatedAt: new Date().toISOString()
+    }];
+  });
+
+  const [activeThreadId, setActiveThreadId] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem("turistx_chat_threads");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed[0].id;
+      }
+    } catch (e) {}
+    return "thread_default";
+  });
+
+  const [isHistorySidebarOpen, setIsHistorySidebarOpen] = useState(false);
+  const [isInterpreterOpen, setIsInterpreterOpen] = useState(false);
+  const [threadLimitError, setThreadLimitError] = useState(false);
+
+  // Sync threads to localStorage
+  useEffect(() => {
+    localStorage.setItem("turistx_chat_threads", JSON.stringify(chatThreads));
+  }, [chatThreads]);
+
+  // Derived state for the currently active AI Chat
+  const activeThread = chatThreads.find(t => t.id === activeThreadId) || chatThreads[0] || {
+    id: "thread_default",
+    title: "Диалог с гидом",
+    messages: []
+  };
+  const aiChat = activeThread.messages;
+
+  // Real-time voice translator states
+  const [interpreterLeftLang, setInterpreterLeftLang] = useState("Русский");
+  const [interpreterRightLang, setInterpreterRightLang] = useState("English");
+  const [interpreterInput, setInterpreterInput] = useState("");
+  const [isInterpreterTranslating, setIsInterpreterTranslating] = useState(false);
+  const [isListeningSim, setIsListeningSim] = useState(false);
+  const [interpreterActiveSide, setInterpreterActiveSide] = useState<"left" | "right">("left");
+  const [interpreterHistory, setInterpreterHistory] = useState<Array<{
+    side: "left" | "right";
+    fromLang: string;
+    toLang: string;
+    original: string;
+    translated: string;
+    timestamp: Date;
+  }>>([]);
+
+  // Genuinely working voice translation & speech synthesis states
+  const [isRecordingLeft, setIsRecordingLeft] = useState(false);
+  const [isRecordingRight, setIsRecordingRight] = useState(false);
+  const [leftVerificationText, setLeftVerificationText] = useState("");
+  const [rightVerificationText, setRightVerificationText] = useState("");
+  const [showLeftVerifyBlock, setShowLeftVerifyBlock] = useState(false);
+  const [showRightVerifyBlock, setShowRightVerifyBlock] = useState(false);
+
   const [aiInput, setAiInput] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const aiMessagesContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (aiMessagesContainerRef.current) {
+      aiMessagesContainerRef.current.scrollTop = aiMessagesContainerRef.current.scrollHeight;
+    }
+  }, [aiChat, aiLoading]);
 
   // Profile management states
   const [profFirstName, setProfFirstName] = useState("");
@@ -339,15 +420,32 @@ export default function TouristView() {
     }
   };
 
-  // Transmission of query payload to TuristX AI stateless server endpoint
+  // Transmission of query payload to TuristX AI thread
   const handleSendAiMessage = async () => {
     if (!aiInput.trim()) return;
     const textPrompt = aiInput.trim();
     setAiInput("");
     
-    // Add User prompt immediately
+    // Add User prompt to the active thread immediately
     const updatedHistory = [...aiChat, { role: "user" as const, text: textPrompt }];
-    setAiChat(updatedHistory);
+    
+    setChatThreads(prev => prev.map(t => {
+      if (t.id === activeThreadId) {
+        // Dynamically name thread if it was empty/default name
+        const prefix = t.title.startsWith("Диалог ") ? "" : t.title;
+        const newTitle = t.messages.length <= 1 
+          ? (textPrompt.slice(0, 32) + (textPrompt.length > 32 ? "..." : ""))
+          : (prefix || t.title);
+        return {
+          ...t,
+          title: newTitle,
+          messages: updatedHistory,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return t;
+    }));
+
     setAiLoading(true);
 
     try {
@@ -356,23 +454,230 @@ export default function TouristView() {
         parts: [{ text: item.text }]
       }));
 
+      // Dynamically compile available system context for the model to browse and recommend from
+      const platformContext = {
+        availableTours: tours.map(t => ({
+          title: t.title,
+          description: t.description,
+          durationDays: t.durationDays,
+          price: t.price,
+          startCity: t.startCity,
+          spotsLeft: t.spotsLeft
+        })),
+        currentBookings: myBookings.map(b => ({
+          tourName: b.tourName,
+          status: b.status,
+          date: b.date,
+          price: b.price
+        })),
+        activeRoomId: activeRoom ? activeRoom.id : null
+      };
+
       const res = await fetch("/api/gemini/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: apiContents })
+        body: JSON.stringify({ 
+          contents: apiContents,
+          context: platformContext
+        })
       });
       const data = await res.json();
       
-      if (res.ok && data.text) {
-        setAiChat(prev => [...prev, { role: "model", text: data.text }]);
-      } else {
-        setAiChat(prev => [...prev, { role: "model", text: t("aiError") }]);
-      }
+      const responseText = (res.ok && data.text) ? data.text : t("aiError");
+      
+      setChatThreads(prev => prev.map(t => {
+        if (t.id === activeThreadId) {
+          return {
+            ...t,
+            messages: [...updatedHistory, { role: "model" as const, text: responseText }],
+            updatedAt: new Date().toISOString()
+          };
+        }
+        return t;
+      }));
     } catch (e) {
       console.error("Gemini frontend error:", e);
-      setAiChat(prev => [...prev, { role: "model", text: t("aiError") }]);
+      setChatThreads(prev => prev.map(t => {
+        if (t.id === activeThreadId) {
+          return {
+            ...t,
+            messages: [...updatedHistory, { role: "model" as const, text: t("aiError") }],
+            updatedAt: new Date().toISOString()
+          };
+        }
+        return t;
+      }));
     } finally {
       setAiLoading(false);
+    }
+  };
+
+  const handleCreateNewThread = () => {
+    if (chatThreads.length >= 15) {
+      setThreadLimitError(true);
+      return;
+    }
+    const newId = "thread_" + Date.now();
+    const newTitle = `Диалог ${chatThreads.length + 1}`;
+    const newThread = {
+      id: newId,
+      title: newTitle,
+      messages: [{ role: "model" as const, text: "Привет! Напишите мне интересное место или пожелание, и я подберу туры и подмогу спланировать путешествие." }],
+      updatedAt: new Date().toISOString()
+    };
+    setChatThreads(prev => [newThread, ...prev]);
+    setActiveThreadId(newId);
+    setThreadLimitError(false);
+  };
+
+  const handleDeleteThread = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const remains = chatThreads.filter(t => t.id !== id);
+    if (remains.length === 0) {
+      const defaultThread = {
+        id: "thread_default",
+        title: "Диалог с гидом",
+        messages: [{ role: "model" as const, text: "Привет! Я TuristX AI, ваш персональный чат-ассистент. Помогу спланировать поездку, выбрать лучшие места в Узбекистане и мире, а также найти хорошую компанию. Спросите меня о чем угодно!" }],
+        updatedAt: new Date().toISOString()
+      };
+      setChatThreads([defaultThread]);
+      setActiveThreadId("thread_default");
+    } else {
+      setChatThreads(remains);
+      if (activeThreadId === id) {
+        setActiveThreadId(remains[0].id);
+      }
+    }
+    setThreadLimitError(false);
+  };
+
+  const getLangCode = (langName: string) => {
+    switch (langName) {
+      case "Русский": return "ru-RU";
+      case "English": return "en-US";
+      case "O'zbekcha": return "uz-UZ";
+      case "Türkçe": return "tr-TR";
+      case "Deutsch": return "de-DE";
+      default: return "ru-RU";
+    }
+  };
+
+  const speakText = (text: string, langName: string) => {
+    if (!window.speechSynthesis) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = getLangCode(langName);
+      
+      const voices = window.speechSynthesis.getVoices();
+      const matchCode = getLangCode(langName).toLowerCase();
+      const voice = voices.find(v => v.lang.toLowerCase().replace("_", "-") === matchCode) || 
+                    voices.find(v => v.lang.toLowerCase().startsWith(matchCode.slice(0, 2)));
+      if (voice) {
+        utterance.voice = voice;
+      }
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.error("Speech Synthesis error:", err);
+    }
+  };
+
+  const startSpeechRecognition = (side: "left" | "right", langName: string) => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Голосовой ввод не поддерживается вашим браузером. Пожалуйста, воспользуйтесь Google Chrome или впишите текст вручную.");
+      return;
+    }
+    
+    const recognition = new SpeechRecognition();
+    recognition.lang = getLangCode(langName);
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    if (side === "left") {
+      setIsRecordingLeft(true);
+      setShowLeftVerifyBlock(false);
+      setLeftVerificationText("");
+    } else {
+      setIsRecordingRight(true);
+      setShowRightVerifyBlock(false);
+      setRightVerificationText("");
+    }
+    
+    recognition.onresult = (event: any) => {
+      const speechToText = event.results[0][0].transcript;
+      if (side === "left") {
+        setLeftVerificationText(speechToText);
+        setShowLeftVerifyBlock(true);
+      } else {
+        setRightVerificationText(speechToText);
+        setShowRightVerifyBlock(true);
+      }
+    };
+    
+    recognition.onerror = (e: any) => {
+      console.error("Speech recognition error:", e);
+      setIsRecordingLeft(false);
+      setIsRecordingRight(false);
+    };
+    
+    recognition.onend = () => {
+      setIsRecordingLeft(false);
+      setIsRecordingRight(false);
+    };
+    
+    recognition.start();
+  };
+
+  const handleTranslatePhrase = async (textToTranslate: string, fromLang: string, toLang: string, side: "left" | "right") => {
+    if (!textToTranslate.trim()) return;
+    setIsInterpreterTranslating(true);
+    setIsListeningSim(true);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: textToTranslate,
+          fromLanguage: fromLang,
+          toLanguage: toLang
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.text) {
+        setInterpreterHistory(prev => [
+          {
+            side,
+            fromLang,
+            toLang,
+            original: textToTranslate,
+            translated: data.text,
+            timestamp: new Date()
+          },
+          ...prev
+        ]);
+        // Play TTS of the translated text!
+        speakText(data.text, toLang);
+      } else {
+        setInterpreterHistory(prev => [
+          {
+            side,
+            fromLang,
+            toLang,
+            original: textToTranslate,
+            translated: "[Ошибка перевода]",
+            timestamp: new Date()
+          },
+          ...prev
+        ]);
+      }
+    } catch (e) {
+      console.error("Translation request failed:", e);
+    } finally {
+      setIsInterpreterTranslating(false);
+      setTimeout(() => {
+        setIsListeningSim(false);
+      }, 1200);
     }
   };
 
@@ -396,57 +701,66 @@ export default function TouristView() {
     <div className="flex flex-col min-h-screen text-neutral-900 font-sans pb-28">
       
       {/* Dynamic Header */}
-      <header className="sticky top-4 z-40 flex items-center justify-between px-6 py-4 glass-nav rounded-2xl shadow-md border border-white/40 max-w-4xl mx-auto w-[92%] transition-all duration-300">
-        <div className="flex items-center space-x-2.5">
-          <div className="w-10 h-10 p-2 bg-blue-600 text-white rounded-xl shrink-0 shadow-sm flex items-center justify-center">
-            <Compass className="w-6 h-6" />
+      {activeTab === "explore" && (
+        <header className="sticky top-4 z-40 flex items-center justify-between px-6 py-4 glass-nav rounded-2xl shadow-md border border-white/40 max-w-4xl mx-auto w-[92%] transition-all duration-300">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-10 h-10 p-0.5 bg-white/85 rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
+              <img 
+                src={brandLogo} 
+                alt="TuristX AI Logo" 
+                className="w-full h-full object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div>
+              <h1 className="font-semibold tracking-tight text-neutral-900 text-lg">TuristX <span className="text-blue-600 font-bold">AI</span></h1>
+              <p className="text-[10px] text-neutral-500 tracking-widest uppercase font-semibold">Tourist Gateway</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-semibold tracking-tight text-neutral-900 text-lg">TuristX <span className="text-blue-600 font-bold">AI</span></h1>
-            <p className="text-[10px] text-neutral-500 tracking-widest uppercase font-semibold">Tourist Gateway</p>
-          </div>
-        </div>
 
-        <div className="flex items-center space-x-3">
-          {/* Notifications Triggers */}
-          <div className="relative">
-            <button 
-              id="btn_notifications"
-              onClick={() => setShowNotificationInbox(!showNotificationInbox)}
-              className="p-2 bg-white/50 hover:bg-white/80 text-neutral-600 hover:text-neutral-900 rounded-full transition relative border border-white/60"
-            >
-              <Bell className="w-5 h-5" />
-              {notifications.length > 0 && (
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+          <div className="flex items-center space-x-3">
+            {/* Notifications Triggers */}
+            <div className="relative">
+              <button 
+                id="btn_notifications"
+                onClick={() => setShowNotificationInbox(!showNotificationInbox)}
+                className="p-2 bg-white/50 hover:bg-white/80 text-neutral-600 hover:text-neutral-900 rounded-full transition relative border border-white/60"
+              >
+                <Bell className="w-5 h-5" />
+                {notifications.length > 0 && (
+                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+                )}
+              </button>
+              
+              {showNotificationInbox && (
+                <div className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-lg border border-neutral-200 shadow-2xl rounded-2xl p-4 z-40">
+                  <div className="flex items-center justify-between pb-2 border-b border-neutral-100 mb-2">
+                    <span className="font-semibold text-xs text-neutral-600 uppercase">{t("notifications")}</span>
+                    <button onClick={() => setNotifications([])} className="text-[10px] text-blue-600 hover:underline">Clear</button>
+                  </div>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <p className="text-center text-xs text-neutral-400 py-4">{t("noNotifications")}</p>
+                    ) : (
+                      notifications.map(notif => (
+                        <div key={notif.id} className="text-xs p-2 bg-neutral-50 rounded-lg border-l-4 border-blue-500">
+                          <p className="text-neutral-700 font-medium">{notif.text}</p>
+                          <span className="text-[9px] text-neutral-400">{notif.time.toLocaleTimeString()}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
               )}
-            </button>
-            
-            {showNotificationInbox && (
-              <div className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-lg border border-neutral-200 shadow-2xl rounded-2xl p-4 z-40">
-                <div className="flex items-center justify-between pb-2 border-b border-neutral-100 mb-2">
-                  <span className="font-semibold text-xs text-neutral-600 uppercase">{t("notifications")}</span>
-                  <button onClick={() => setNotifications([])} className="text-[10px] text-blue-600 hover:underline">Clear</button>
-                </div>
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {notifications.length === 0 ? (
-                    <p className="text-center text-xs text-neutral-400 py-4">{t("noNotifications")}</p>
-                  ) : (
-                    notifications.map(notif => (
-                      <div key={notif.id} className="text-xs p-2 bg-neutral-50 rounded-lg border-l-4 border-blue-500">
-                        <p className="text-neutral-700 font-medium">{notif.text}</p>
-                        <span className="text-[9px] text-neutral-400">{notif.time.toLocaleTimeString()}</span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Main Responsive Views */}
-      <main className="max-w-4xl mx-auto w-full px-4 pt-6 flex-grow">
+      <main className={`w-full flex-grow flex flex-col transition-all duration-300 ${
+        activeTab === "explore" ? "max-w-4xl mx-auto px-4 pt-6" : "max-w-none px-0 pt-0"
+      }`}>
         <AnimatePresence mode="wait">
           
           {/* VIEW: EXPLORE */}
@@ -535,7 +849,7 @@ export default function TouristView() {
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
-              className="space-y-6"
+              className="space-y-6 max-w-4xl mx-auto px-6 py-8 w-full"
             >
               <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-blue-600" />
@@ -599,7 +913,7 @@ export default function TouristView() {
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
-              className="space-y-6"
+              className="space-y-6 max-w-4xl mx-auto px-6 py-8 w-full"
             >
               <button 
                 onClick={() => setActiveTab("menu")} 
@@ -789,87 +1103,124 @@ export default function TouristView() {
           {activeTab === "ai" && (
             <motion.div 
               key="ai" 
-              initial={{ opacity: 0, y: 15 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              exit={{ opacity: 0, y: -15 }}
-              className="flex flex-col bg-white border border-neutral-200 rounded-3xl overflow-hidden shadow-sm h-[500px]"
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              exit={{ opacity: 0 }}
+              className="flex flex-col bg-[#F9FAFB] w-full h-screen fixed inset-0 z-30"
             >
-              {/* AI Chat Header */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-4 text-white flex items-center justify-between">
-                <div className="flex items-center space-x-2.5">
-                  <div className="p-1.5 bg-white/20 rounded-lg text-white">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm tracking-tight">TuristX AI</h3>
-                    <p className="text-[10px] text-blue-100">Персональный ИИ-гид</p>
-                  </div>
+              {/* Premium Header with screenshot style oval indicators */}
+              <div className="bg-neutral-950 px-6 py-5 flex items-center justify-between shadow-xl shrink-0 border-b border-neutral-900">
+                {/* Left circular history trigger */}
+                <button 
+                  onClick={() => setIsHistorySidebarOpen(true)}
+                  className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-300 hover:text-white hover:bg-neutral-850 active:scale-95 transition"
+                  title="История чатов"
+                >
+                  <History className="w-4 h-4" />
+                </button>
+
+                {/* Central Horizontal Oval Pill (matching screenshot style) */}
+                <button 
+                  onClick={() => setIsInterpreterOpen(true)}
+                  className="flex items-center space-x-2 px-6 py-2 bg-neutral-900 outline-none border border-neutral-800 hover:border-blue-500/50 hover:bg-neutral-850 text-white rounded-full transition scale-active max-w-xs shadow-md shadow-blue-500/5 cursor-pointer"
+                >
+                  <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
+                  <span className="font-bold text-xs tracking-wide uppercase text-neutral-200">Синхронный переводчик</span>
+                </button>
+
+                {/* Right utility info tab */}
+                <div className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs font-bold text-blue-500">
+                  {chatThreads.length}/15
                 </div>
               </div>
 
-              {/* Suggestions Chips Panel */}
-              <div className="p-2 border-b border-neutral-100 bg-neutral-50 flex space-x-2 overflow-x-auto text-[10px] font-semibold text-neutral-600 shrink-0 select-none">
+              {/* Warning Banner about reaches 15 limit */}
+              {chatThreads.length >= 15 && (
+                <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-2 text-center text-[10px] md:text-xs font-bold text-amber-700 tracking-wide shrink-0">
+                  ⚠️ Вы достигли лимита в 15 диалогов. Чтобы начать новый диалог, удалите старые чаты в Истории.
+                </div>
+              )}
+ 
+              {/* Suggestions Chips Panel (Emoji-free) */}
+              <div className="px-6 py-3 border-b border-neutral-100 bg-white/60 flex space-x-2.5 overflow-x-auto text-[10px] md:text-xs font-semibold text-neutral-500 shrink-0 select-none no-scrollbar">
                 <button 
                   onClick={() => handleSuggestionClick("Посоветуй премиальный 2-дневный тур по Самарканду")}
-                  className="px-3 py-1 bg-white border rounded-full hover:bg-neutral-100 transition whitespace-nowrap"
+                  className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  ✨ Тур по Самарканду
+                  Тур по Самарканду
                 </button>
                 <button 
                   onClick={() => handleSuggestionClick("Расскажи историю площади Регистан")}
-                  className="px-3 py-1 bg-white border rounded-full hover:bg-neutral-100 transition whitespace-nowrap"
+                  className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  🏛️ Лекция Регистан
+                  Лекция Регистан
                 </button>
                 <button 
                   onClick={() => handleSuggestionClick("Где лучше поесть плов в Ташкенте?")}
-                  className="px-3 py-1 bg-white border rounded-full hover:bg-neutral-100 transition whitespace-nowrap"
+                  className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  🍲 Центр плова
+                  Центр плова
                 </button>
               </div>
-
-              {/* Chat Container */}
-              <div className="flex-grow p-4 space-y-3 overflow-y-auto bg-neutral-50 flex flex-col">
+ 
+              {/* Chat Messages Container */}
+              <div 
+                ref={aiMessagesContainerRef}
+                className="flex-grow px-6 py-6 space-y-4 overflow-y-auto bg-neutral-50/50 flex flex-col scroll-smooth pb-24"
+              >
                 {aiChat.map((chat, idx) => {
                   const isUser = chat.role === "user";
                   return (
-                    <div key={idx} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-                      <div className={`p-3 max-w-[85%] rounded-2xl shadow-sm text-xs leading-relaxed ${
-                        isUser ? "bg-neutral-900 text-white" : "bg-white text-neutral-800 border"
+                    <motion.div 
+                      key={idx} 
+                      initial={{ opacity: 0, y: 15, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ type: "spring", damping: 25, stiffness: 300, delay: 0.05 }}
+                      className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}
+                    >
+                      <div className={`p-4 md:p-5 max-w-[85%] md:max-w-[70%] shadow-sm text-xs md:text-sm leading-relaxed transition-all duration-200 ${
+                        isUser 
+                          ? "bg-neutral-900 text-white rounded-[24px] rounded-br-[4px] shadow-neutral-900/10 border border-neutral-900" 
+                          : "bg-white text-neutral-800 border border-neutral-200/50 rounded-[24px] rounded-bl-[4px]"
                       }`}>
                         <p className="whitespace-pre-wrap">{chat.text}</p>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
                 {aiLoading && (
-                  <div className="flex justify-start">
-                    <div className="p-3 bg-white border rounded-2xl text-xs flex items-center space-x-2">
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex justify-start"
+                  >
+                    <div className="p-4 bg-white border border-neutral-200/50 rounded-[24px] rounded-bl-[4px] text-xs flex items-center space-x-2 shadow-sm">
                       <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce"></span>
                       <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
                       <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </div>
-
-              {/* Chat Control Input */}
-              <div className="p-3 bg-white border-t border-neutral-100 flex space-x-2 shrink-0">
-                <input 
-                  type="text" 
-                  value={aiInput}
-                  onChange={(e) => setAiInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSendAiMessage()}
-                  placeholder={t("aiInputPlaceholder")}
-                  className="flex-grow bg-neutral-100 border border-neutral-200 text-neutral-800 px-3 py-2.5 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
-                />
-                <button 
-                  onClick={handleSendAiMessage}
-                  className="p-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl scale-active transition"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
+ 
+              {/* Chat Control Input (Located logically above Nav drawer triggers) */}
+              <div className="px-6 py-4 bg-white/90 backdrop-blur-md border-t border-neutral-100 flex flex-col gap-3 shrink-0 pb-16 md:pb-14 shadow-md">
+                <div className="flex space-x-3 w-full max-w-2xl mx-auto">
+                  <input 
+                    type="text" 
+                    value={aiInput}
+                    onChange={(e) => setAiInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSendAiMessage()}
+                    placeholder={t("aiInputPlaceholder")}
+                    className="flex-grow bg-neutral-50 border border-neutral-200 text-neutral-800 px-5 py-3 rounded-2xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/10 focus:border-blue-600 transition"
+                  />
+                  <button 
+                    onClick={handleSendAiMessage}
+                    className="px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl scale-active transition flex items-center justify-center shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </motion.div>
           )}
@@ -881,7 +1232,7 @@ export default function TouristView() {
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
-              className="space-y-6"
+              className="space-y-6 max-w-xl mx-auto px-6 py-8 w-full"
             >
               <button 
                 onClick={() => setActiveTab("menu")} 
@@ -1012,11 +1363,11 @@ export default function TouristView() {
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
-              className="space-y-6 max-w-xl mx-auto"
+              className="space-y-6 max-w-xl mx-auto px-6 py-8 w-full"
             >
               <div className="text-center space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Навигация & Настройки</span>
-                <h2 className="font-extrabold text-neutral-950 text-xl tracking-tight leading-none">Разделы Системы</h2>
+                <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">{t("navAndSettings")}</span>
+                <h2 className="font-extrabold text-neutral-950 text-xl tracking-tight leading-none">{t("systemSections")}</h2>
               </div>
 
               {/* Glass User Profile Welcome Header Card */}
@@ -1027,7 +1378,7 @@ export default function TouristView() {
                   </div>
                   <div>
                     <div className="flex items-center space-x-2">
-                      <h4 className="font-bold text-sm text-neutral-900">{profFirstName || "Путешественник"} {profLastName}</h4>
+                       <h4 className="font-bold text-sm text-neutral-900">{profFirstName || t("traveler")} {profLastName}</h4>
                       <span className="bg-blue-500/10 text-blue-600 text-[8px] font-bold uppercase px-1.5 py-0.5 rounded border border-blue-500/10">Tourist</span>
                     </div>
                     <p className="text-xs text-neutral-500 mt-0.5">{user?.email}</p>
@@ -1050,8 +1401,8 @@ export default function TouristView() {
                     <ArrowRight className="w-4 h-4 text-neutral-400" />
                   </div>
                   <div className="mt-4">
-                    <h5 className="font-extrabold text-neutral-900 text-sm">Активная экскурсия</h5>
-                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">Подключиться к live-сопровождению от вашего гида</p>
+                    <h5 className="font-extrabold text-neutral-900 text-sm">{t("activeExcursion")}</h5>
+                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">{t("excursionSubtitle")}</p>
                   </div>
                 </button>
 
@@ -1067,8 +1418,8 @@ export default function TouristView() {
                     <ArrowRight className="w-4 h-4 text-neutral-400" />
                   </div>
                   <div className="mt-4">
-                    <h5 className="font-extrabold text-neutral-900 text-sm">Личный кабинет</h5>
-                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">Личные данные и ФИО для корректного резерва туров</p>
+                    <h5 className="font-extrabold text-neutral-900 text-sm">{t("cabinetTitle")}</h5>
+                    <p className="text-[11px] text-neutral-500 mt-0.5 max-w-[190px] leading-snug">{t("cabinetSubtitle")}</p>
                   </div>
                 </button>
 
@@ -1077,7 +1428,7 @@ export default function TouristView() {
               {/* Onboard Language Switch and Sign Out Card */}
               <div className="glass-card rounded-3xl p-5 border border-white/50 space-y-4 shadow-sm select-none">
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold text-neutral-400">Язык интерфейса / Тил</span>
+                  <span className="text-[10px] uppercase font-bold text-neutral-400">{t("interfaceLang")}</span>
                   <div className="flex gap-2">
                     {(["ru", "uz", "en"] as const).map(lang => (
                       <button 
@@ -1098,14 +1449,14 @@ export default function TouristView() {
 
                 <div className="pt-2 border-t border-neutral-200/50 flex justify-between items-center">
                   <div>
-                    <h5 className="font-bold text-[11px] text-neutral-400 uppercase tracking-wider">Выход из аккаунта</h5>
-                    <p className="text-[10px] text-neutral-500 leading-snug">Завершить текущий сеанс на устройстве</p>
+                    <h5 className="font-bold text-[11px] text-neutral-400 uppercase tracking-wider">{t("signOut")}</h5>
+                    <p className="text-[10px] text-neutral-500 leading-snug">{t("exitSession")}</p>
                   </div>
                   <button 
                     onClick={() => auth.signOut()}
                     className="px-4 py-2 bg-red-500/10 hover:bg-red-500 hover:text-white text-red-600 rounded-xl text-xs font-extrabold transition scale-active"
                   >
-                    Выйти
+                    {t("exitBtn")}
                   </button>
                 </div>
               </div>
@@ -1211,47 +1562,616 @@ export default function TouristView() {
       </AnimatePresence>
 
       {/* iOS styled Fixed Navigation Bottom-Bar */}
-      <nav id="bottom_nav" className="fixed bottom-4 left-4 right-4 z-40 glass-nav border border-white/40 max-w-md mx-auto rounded-2xl shadow-lg flex items-center justify-around py-3 px-2 safe-bottom transition-all duration-300">
-        <button 
-          onClick={() => setActiveTab("explore")}
-          className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "explore" ? "text-blue-600" : "text-neutral-400"
-          }`}
-        >
-          <Compass className="w-5 h-5 pointer-events-none" />
-          <span className="text-[9px] pointer-events-none">{t("touristExplore")}</span>
-        </button>
+      {activeTab !== "ai" && (
+        <nav id="bottom_nav" className="fixed bottom-4 left-4 right-4 z-40 glass-nav border border-white/40 max-w-md mx-auto rounded-3xl shadow-lg flex items-center justify-around py-3 px-2 safe-bottom transition-all duration-300">
+          <button 
+            onClick={() => setActiveTab("explore")}
+            className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
+              activeTab === "explore" ? "text-blue-600" : "text-neutral-400"
+            }`}
+          >
+            <Compass className="w-5 h-5 pointer-events-none" />
+            <span className="text-[9px] pointer-events-none">{t("touristExplore")}</span>
+          </button>
 
-        <button 
-          onClick={() => setActiveTab("bookings")}
-          className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "bookings" ? "text-blue-600" : "text-neutral-400"
-          }`}
-        >
-          <Calendar className="w-5 h-5 pointer-events-none" />
-          <span className="text-[9px] pointer-events-none">{t("touristBookings")}</span>
-        </button>
+          <button 
+            onClick={() => setActiveTab("bookings")}
+            className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
+              activeTab === "bookings" ? "text-blue-600" : "text-neutral-400"
+            }`}
+          >
+            <Calendar className="w-5 h-5 pointer-events-none" />
+            <span className="text-[9px] pointer-events-none">{t("touristBookings")}</span>
+          </button>
 
-        <button 
-          onClick={() => setActiveTab("ai")}
-          className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "ai" ? "text-blue-600" : "text-neutral-400"
-          }`}
-        >
-          <MessageSquare className="w-5 h-5 pointer-events-none" />
-          <span className="text-[9px] pointer-events-none">TuristX AI</span>
-        </button>
+          <button 
+            onClick={() => setActiveTab("ai")}
+            className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
+              activeTab === "ai" ? "text-blue-600" : "text-neutral-400"
+            }`}
+          >
+            <MessageSquare className="w-5 h-5 pointer-events-none" />
+            <span className="text-[9px] pointer-events-none">TuristX AI</span>
+          </button>
 
+          <button 
+            onClick={() => setActiveTab("menu")}
+            className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
+              activeTab === "menu" || activeTab === "excursion" || activeTab === "profile" ? "text-blue-600" : "text-neutral-400"
+            }`}
+          >
+            <Menu className="w-5 h-5 pointer-events-none" />
+            <span className="text-[9px] pointer-events-none">{t("touristMore")}</span>
+          </button>
+        </nav>
+      )}
+
+      {/* Floating Slider/Drawer indicator for AI tab */}
+      {activeTab === "ai" && (
         <button 
-          onClick={() => setActiveTab("menu")}
-          className={`flex flex-col items-center space-y-0.5 text-xs font-semibold select-none bg-transparent transition ${
-            activeTab === "menu" || activeTab === "excursion" || activeTab === "profile" ? "text-blue-600" : "text-neutral-400"
-          }`}
+          onClick={() => setIsNavDrawerOpen(true)}
+          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 bg-white/95 border border-neutral-200/80 shadow-xl px-4.5 py-2.5 rounded-full flex items-center gap-1.5 hover:bg-white active:scale-95 transition text-[10px] font-bold text-neutral-800 tracking-wider uppercase"
         >
-          <Menu className="w-5 h-5 pointer-events-none" />
-          <span className="text-[9px] pointer-events-none">Еще</span>
+          <ChevronUp className="w-3.5 h-3.5 text-blue-600 animate-bounce" />
+          <span>{t("navigation")}</span>
         </button>
-      </nav>
+      )}
+
+      {/* Premium Sliding Bottom Sheet Drawer ("Шторка") & Extra Overlays */}
+      <AnimatePresence>
+        {isNavDrawerOpen && (
+          <>
+            {/* Darkened subtle overlay backdrop */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.35 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsNavDrawerOpen(false)}
+              className="fixed inset-0 bg-black z-50 cursor-pointer"
+            />
+            
+            {/* Sliding Container */}
+            <motion.div 
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 24, stiffness: 220 }}
+              className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-neutral-100 rounded-t-[32px] shadow-2xl z-50 p-6 flex flex-col items-center gap-5 select-none pb-10"
+            >
+              {/* Close-trigger grabber line */}
+              <div 
+                onClick={() => setIsNavDrawerOpen(false)}
+                className="w-12 h-1 bg-neutral-200 rounded-full cursor-pointer hover:bg-neutral-300 transition shrink-0"
+              />
+              
+              <p className="text-[11px] font-bold tracking-widest text-neutral-400 uppercase">{t("selectSection")}</p>
+              
+              <div className="grid grid-cols-4 gap-3 w-full mt-2">
+                <button 
+                  onClick={() => { setActiveTab("explore"); setIsNavDrawerOpen(false); }}
+                  className={`flex flex-col items-center p-3.5 rounded-2xl gap-1 transition ${
+                    activeTab === "explore" ? "bg-blue-50 text-blue-600" : "hover:bg-neutral-50 text-neutral-400"
+                  }`}
+                >
+                  <Compass className="w-5 h-5" />
+                  <span className="text-[9px] font-bold">{t("touristExplore")}</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab("bookings"); setIsNavDrawerOpen(false); }}
+                  className={`flex flex-col items-center p-3.5 rounded-2xl gap-1 transition ${
+                    activeTab === "bookings" ? "bg-blue-50 text-blue-600" : "hover:bg-neutral-50 text-neutral-400"
+                  }`}
+                >
+                  <Calendar className="w-5 h-5" />
+                  <span className="text-[9px] font-bold">{t("touristBookings")}</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab("ai"); setIsNavDrawerOpen(false); }}
+                  className={`flex flex-col items-center p-3.5 rounded-2xl gap-1 transition ${
+                    activeTab === "ai" ? "bg-blue-50 text-blue-600" : "hover:bg-neutral-50 text-neutral-400"
+                  }`}
+                >
+                  <MessageSquare className="w-5 h-5" />
+                  <span className="text-[9px] font-bold">TuristX AI</span>
+                </button>
+
+                <button 
+                  onClick={() => { setActiveTab("menu"); setIsNavDrawerOpen(false); }}
+                  className={`flex flex-col items-center p-3.5 rounded-2xl gap-1 transition ${
+                    activeTab === "menu" || activeTab === "excursion" || activeTab === "profile" ? "bg-blue-50 text-blue-600" : "hover:bg-neutral-50 text-neutral-400"
+                  }`}
+                >
+                  <Menu className="w-5 h-5" />
+                  <span className="text-[9px] font-bold">{t("touristMore")}</span>
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+
+        {/* Chat History Sidebar Drawer */}
+        {isHistorySidebarOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsHistorySidebarOpen(false)}
+              className="fixed inset-0 bg-black z-50 cursor-pointer"
+            />
+            <motion.div 
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 220 }}
+              className="fixed top-0 bottom-0 left-0 w-80 bg-white border-r border-neutral-100 shadow-2xl z-50 flex flex-col pt-6 pb-20 select-none"
+            >
+              <div className="px-5 pb-4 border-b border-neutral-100 flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm text-neutral-900">{t("yourHistory")}</h3>
+                  <p className="text-[10px] text-neutral-400 font-medium">{t("dialogsCreated")}: {chatThreads.length} / 15</p>
+                </div>
+                <button 
+                  onClick={() => setIsHistorySidebarOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-neutral-50 border border-neutral-200 text-neutral-400 hover:text-neutral-700 transition"
+                >
+                  <XCircle className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Thread Creator */}
+              <div className="p-4 border-b border-neutral-50">
+                {chatThreads.length < 15 ? (
+                  <button 
+                    onClick={() => {
+                      handleCreateNewThread();
+                      setIsHistorySidebarOpen(false);
+                    }}
+                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md shadow-blue-500/10 active:scale-98"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{t("newDialog")}</span>
+                  </button>
+                ) : (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center">
+                    <p className="text-[10px] font-bold text-rose-600 leading-tight">Достигнут лимит (15/15)!</p>
+                    <p className="text-[9px] text-rose-500 mt-0.5">Удалите старые чаты ниже, чтобы разблокировать.</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Scrollable list of threads */}
+              <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+                {chatThreads.map((thread) => {
+                  const isCurrent = thread.id === activeThreadId;
+                  const lastMessage = thread.messages[thread.messages.length - 1]?.text || "Пустой диалог";
+                  return (
+                    <div 
+                      key={thread.id}
+                      onClick={() => {
+                        setActiveThreadId(thread.id);
+                        setIsHistorySidebarOpen(false);
+                      }}
+                      className={`group flex items-center justify-between p-3 rounded-2xl cursor-pointer transition ${
+                        isCurrent 
+                          ? "bg-blue-50/70 border border-blue-100/50" 
+                          : "hover:bg-neutral-50/70 border border-transparent"
+                      }`}
+                    >
+                      <div className="flex-1 min-w-0 pr-2">
+                        <h4 className={`text-xs font-bold leading-tight truncate ${isCurrent ? "text-blue-600" : "text-neutral-800"}`}>
+                          {thread.title}
+                        </h4>
+                        <p className="text-[10px] text-neutral-400 truncate mt-0.5 font-medium">
+                          {lastMessage}
+                        </p>
+                      </div>
+                      <button 
+                        onClick={(e) => handleDeleteThread(thread.id, e)}
+                        className="p-1.5 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 group-hover:scale-100 transition shrink-0"
+                        title="Удалить диалог"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
+        )}
+
+        {/* Semi-transparent Backdrop Overlay with blur */}
+        {isInterpreterOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsInterpreterOpen(false)}
+              className="fixed inset-0 bg-neutral-900/40 backdrop-blur-sm z-45"
+            />
+            {/* Elegant glassmorphism floating translation card - smaller, translucent and blurred */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="fixed inset-4 md:inset-auto md:top-12 md:bottom-12 md:left-1/2 md:right-auto md:w-[680px] md:-translate-x-1/2 bg-white border border-neutral-200/90 rounded-[32px] overflow-hidden z-50 flex flex-col text-neutral-800 shadow-2xl shadow-neutral-900/10 select-none"
+            >
+              {/* Top sleek title-bar */}
+              <div className="px-6 py-4 flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 shrink-0">
+                <div className="flex items-center space-x-3">
+                  <div className="w-9 h-9 rounded-2xl bg-blue-50 border border-blue-100/60 flex items-center justify-center shadow-sm">
+                    <Languages className="w-4.5 h-4.5 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-xs md:text-sm text-neutral-900 tracking-tight">{t("translatorTitle")}</h3>
+                    <p className="text-[10px] text-neutral-500 font-semibold">{t("translatorDesc")}</p>
+                  </div>
+                </div>
+                
+                <button 
+                  onClick={() => setIsInterpreterOpen(false)}
+                  className="w-8 h-8 hover:bg-neutral-100 border border-neutral-100 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-600 transition cursor-pointer"
+                >
+                  <XCircle className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Split Panel Translation deck */}
+              <div className="flex-grow flex flex-col md:grid md:grid-rows-2 h-full min-h-0">
+                
+                {/* TOP PANEL: Foreign voice speaker (Companion) */}
+                <div className="flex-1 bg-neutral-50/30 border-b border-neutral-100 p-5 flex flex-col justify-between min-h-0">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center space-x-2">
+                      <span className={`w-2 h-2 rounded-full ${isRecordingRight ? "bg-rose-500 animate-ping" : "bg-blue-500"}`} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">{t("foreignSide")}</span>
+                    </div>
+                    
+                    {/* Select box for target foreign language */}
+                    <select 
+                      value={interpreterRightLang}
+                      onChange={(e) => setInterpreterRightLang(e.target.value)}
+                      className="bg-white border border-neutral-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 text-neutral-700 font-bold shadow-sm"
+                    >
+                      <option value="Русский">Русский (Russian)</option>
+                      <option value="English">English (Английский)</option>
+                      <option value="O'zbekcha">O'zbekcha (Узбекский)</option>
+                      <option value="Türkçe">Türkçe (Турецкий)</option>
+                      <option value="Deutsch">Deutsch (Немецкий)</option>
+                    </select>
+                  </div>
+
+                  {/* Subtitle simulation / Result */}
+                  <div className="flex-grow overflow-y-auto my-2.5 bg-neutral-100/50 border border-neutral-200/30 rounded-2xl p-4 text-xs md:text-sm leading-relaxed text-neutral-800 flex flex-col justify-end min-h-[85px]">
+                    {interpreterHistory.filter(h => h.side === "right").length === 0 ? (
+                      <p className="text-neutral-400 text-center text-xs italic py-4 font-mono">{t("translatedTextPlaceholder")}</p>
+                    ) : (
+                      <div className="space-y-2.5 max-h-full overflow-y-auto">
+                        {interpreterHistory.filter(h => h.side === "right").slice(0, 3).reverse().map((h, i) => (
+                          <div key={i} className="border-l-3 border-emerald-500 pl-3 py-1.5 bg-white rounded-r-2xl pr-2.5 border border-l-0 border-neutral-100 shadow-sm">
+                            <p className="text-[9px] text-neutral-400 font-semibold mb-1">({h.fromLang}): {h.original}</p>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-extrabold text-emerald-600 text-xs md:text-sm leading-tight">{h.translated}</p>
+                              <button 
+                                onClick={() => speakText(h.translated, h.toLang)} 
+                                className="p-1 hover:text-emerald-500 text-neutral-400 transition cursor-pointer"
+                                title="Повторить озвучку"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Mic trigger and text input for check */}
+                  <div className="space-y-2">
+                    {showRightVerifyBlock ? (
+                      <div className="bg-blue-50 border border-blue-100 rounded-2xl p-3 flex flex-col space-y-2">
+                        <span className="text-[10px] font-bold text-blue-600">{t("verifyText")}</span>
+                        <div className="flex items-center space-x-2">
+                          <input 
+                            type="text"
+                            value={rightVerificationText}
+                            onChange={(e) => setRightVerificationText(e.target.value)}
+                            className="flex-grow bg-white text-neutral-800 rounded-xl px-3 py-2 text-xs outline-none border border-neutral-200 focus:border-blue-500"
+                          />
+                          <button 
+                            onClick={() => {
+                              if (rightVerificationText.trim()) {
+                                handleTranslatePhrase(rightVerificationText, interpreterRightLang, interpreterLeftLang, "right");
+                              }
+                              setShowRightVerifyBlock(false);
+                            }}
+                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition active:scale-95 cursor-pointer shadow-sm"
+                          >
+                            ОК
+                          </button>
+                          <button 
+                            onClick={() => setShowRightVerifyBlock(false)}
+                            className="px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 rounded-xl text-xs transition border border-transparent"
+                          >
+                            Отмена
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center space-x-2 w-full">
+                        <input 
+                          type="text"
+                          placeholder={t("placeholderTranslate")}
+                          className="flex-grow bg-neutral-50 border border-neutral-200 text-neutral-800 rounded-2xl px-4 py-2.5 text-xs focus:outline-none focus:bg-white focus:border-blue-500 transition shadow-inner"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              const val = (e.target as HTMLInputElement).value;
+                              if (val.trim()) {
+                                handleTranslatePhrase(val, interpreterRightLang, interpreterLeftLang, "right");
+                                (e.target as HTMLInputElement).value = "";
+                              }
+                            }
+                          }}
+                        />
+                        
+                        <button 
+                          onClick={() => startSpeechRecognition("right", interpreterRightLang)}
+                          className={`p-2.5 rounded-2xl border transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm ${
+                            isRecordingRight 
+                              ? "bg-rose-500 border-rose-400 text-white animate-pulse" 
+                              : "bg-white hover:bg-neutral-50 border-neutral-200 text-blue-600 hover:text-blue-700"
+                          }`}
+                          title="Включить микрофон собеседника"
+                        >
+                          <Mic className="w-4 h-4" />
+                          <span className="text-[10px] font-bold hidden sm:inline">{isRecordingRight ? t("voiceListening") : t("voiceRecordBtn")}</span>
+                        </button>
+
+                        <button 
+                          onClick={() => {
+                            const presets: Record<string, string[]> = {
+                              "Русский": [
+                                "Здравствуйте! Рад нашему знакомству.",
+                                "Подскажите, пожалуйста, где находится ближайший ресторан?",
+                                "Какая история у этого прекрасного памятника?",
+                                "Благодарю вас за подробный и интересный ответ!"
+                              ],
+                              "English": [
+                                "Hello! I am your companion from London.",
+                                "Could you help me order food?",
+                                "What are the core travel guidelines in Uzbekistan?",
+                                "Yes, thank you very much for telling me."
+                              ],
+                              "O'zbekcha": [
+                                "Assalomu alaykum! Mehmonxonaga qanday borishni aytasizmi?",
+                                "Men o'zbek milliy oshxonasi haqida ko'proq bilmoqchiman.",
+                                "Yordamingiz uchun rahmat!",
+                                "Samarqand nonini qayerdan sotib olishsam bo'ladi?"
+                              ],
+                              "Türkçe": [
+                                "Merhaba! Bana yardım edebilir misiniz?",
+                                "Özbek pilavını tatmak istiyorum, tavsiye verir misiniz?",
+                                "Çok teşekkür ederim yardımlarınız için.",
+                                "Metro istasyonu nerede acaba?"
+                              ],
+                              "Deutsch": [
+                                "Hallo! Können Sie mir helfen?",
+                                "Wo kann ich ein Taxi reservieren?",
+                                "Vielen Dank für Ihre freundliche Unterstützung.",
+                                "Das Essen hier ist absolut fantastisch!"
+                              ]
+                            };
+                            const pool = presets[interpreterRightLang] || ["Hello! How are you?"];
+                            const phrase = pool[Math.floor(Math.random() * pool.length)];
+                            setRightVerificationText(phrase);
+                            setShowRightVerifyBlock(true);
+                          }}
+                          className="p-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-500 hover:text-neutral-700 rounded-2xl text-[10px] font-extrabold transition shrink-0 flex items-center space-x-1 shadow-sm cursor-pointer"
+                          title="Сгенерировать фразу"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
+                          <span className="hidden md:inline">{t("phraseExampleBtn")}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* MIDDLE CONTROL BAR */}
+                <div className="h-0.5 relative flex items-center justify-center z-10 shrink-0 select-none">
+                  <div className="absolute px-4 py-1.5 bg-white border border-neutral-150 rounded-full flex items-center space-x-2 text-[9px] font-extrabold text-neutral-600 tracking-wider uppercase shadow-md">
+                    <span className="text-emerald-600 font-extrabold">{interpreterLeftLang}</span>
+                    <Languages className="w-3.5 h-3.5 text-neutral-400" />
+                    <span className="text-blue-600 font-extrabold">{interpreterRightLang}</span>
+                  </div>
+                </div>
+
+                {/* BOTTOM PANEL: User tourist (Your side) */}
+                <div className="flex-grow bg-white p-5 flex flex-col justify-between min-h-0">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center space-x-2">
+                      <span className={`w-2 h-2 rounded-full ${isRecordingLeft ? "bg-rose-500 animate-ping" : "bg-emerald-500"}`} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">{t("yourSide")}</span>
+                    </div>
+                    
+                    {/* Select box for target native language */}
+                    <select 
+                      value={interpreterLeftLang}
+                      onChange={(e) => setInterpreterLeftLang(e.target.value)}
+                      className="bg-white border border-neutral-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-neutral-700 font-bold shadow-sm"
+                    >
+                      <option value="Русский">Русский (Russian)</option>
+                      <option value="English">English (Английский)</option>
+                      <option value="O'zbekcha">O'zbekcha (Узбекский)</option>
+                      <option value="Türkçe">Türkçe (Турецкий)</option>
+                      <option value="Deutsch">Deutsch (Немецкий)</option>
+                    </select>
+                  </div>
+
+                  {/* Subtitle simulation / Result */}
+                  <div className="flex-grow overflow-y-auto my-2.5 bg-neutral-100/50 border border-neutral-200/30 rounded-2xl p-4 text-xs md:text-sm leading-relaxed text-neutral-800 flex flex-col justify-end min-h-[85px]">
+                    {interpreterHistory.filter(h => h.side === "left").length === 0 ? (
+                      <p className="text-neutral-400 text-center text-xs italic py-4 font-mono">{t("translatedTextPlaceholder")}</p>
+                    ) : (
+                      <div className="space-y-2.5 max-h-full overflow-y-auto">
+                        {interpreterHistory.filter(h => h.side === "left").slice(0, 3).reverse().map((h, i) => (
+                          <div key={i} className="border-l-3 border-blue-500 pl-3 py-1.5 bg-white rounded-r-2xl pr-2.5 border border-l-0 border-neutral-100 shadow-sm">
+                            <p className="text-[9px] text-neutral-400 font-semibold mb-1">({h.fromLang}): {h.original}</p>
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-extrabold text-blue-600 text-xs md:text-sm leading-tight">{h.translated}</p>
+                              <button 
+                                onClick={() => speakText(h.translated, h.toLang)} 
+                                className="p-1 hover:text-blue-500 text-neutral-400 transition cursor-pointer"
+                                title="Повторить озвучку"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Wave Animation when translating / simulating reading */}
+                  {isListeningSim && (
+                    <div className="flex items-center justify-center space-x-1.5 py-1 shrink-0 select-none">
+                      <span className="w-1.5 h-3 bg-blue-500 rounded-full animate-bounce" />
+                      <span className="w-1.5 h-5 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.1s]" />
+                      <span className="w-1.5 h-2.5 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]" />
+                      <span className="text-[10px] text-neutral-500 font-bold ml-1.5 select-none">{t("voiceSpeaking")}</span>
+                    </div>
+                  )}
+
+                  {/* Mic trigger and text input for check */}
+                  <div className="space-y-2">
+                    {showLeftVerifyBlock ? (
+                      <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex flex-col space-y-2">
+                        <span className="text-[10px] font-bold text-emerald-600">{t("verifyText")}</span>
+                        <div className="flex items-center space-x-2">
+                          <input 
+                            type="text"
+                            value={leftVerificationText}
+                            onChange={(e) => setLeftVerificationText(e.target.value)}
+                            className="flex-grow bg-white text-neutral-800 rounded-xl px-3 py-2 text-xs outline-none border border-neutral-200 focus:border-emerald-500"
+                          />
+                          <button 
+                            onClick={() => {
+                              if (leftVerificationText.trim()) {
+                                handleTranslatePhrase(leftVerificationText, interpreterLeftLang, interpreterRightLang, "left");
+                              }
+                              setShowLeftVerifyBlock(false);
+                            }}
+                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition active:scale-95 cursor-pointer shadow-sm"
+                          >
+                            ОК
+                          </button>
+                          <button 
+                            onClick={() => setShowLeftVerifyBlock(false)}
+                            className="px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 rounded-xl text-xs transition border border-transparent"
+                          >
+                            Отмена
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center space-x-2 w-full">
+                        <input 
+                          type="text"
+                          placeholder={t("placeholderTranslate")}
+                          className="flex-grow bg-neutral-50 border border-neutral-200 text-neutral-800 rounded-2xl px-4 py-2.5 text-xs focus:outline-none focus:bg-white focus:border-emerald-500 transition shadow-inner"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              const val = (e.target as HTMLInputElement).value;
+                              if (val.trim()) {
+                                handleTranslatePhrase(val, interpreterLeftLang, interpreterRightLang, "left");
+                                (e.target as HTMLInputElement).value = "";
+                              }
+                            }
+                          }}
+                        />
+                        
+                        <button 
+                          onClick={() => startSpeechRecognition("left", interpreterLeftLang)}
+                          className={`p-2.5 rounded-2xl border transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm ${
+                            isRecordingLeft 
+                              ? "bg-rose-500 border-rose-400 text-white animate-pulse" 
+                              : "bg-white hover:bg-neutral-50 border-neutral-200 text-emerald-600 hover:text-emerald-700"
+                          }`}
+                          title="Включить ваш микрофон"
+                        >
+                          <Mic className="w-4 h-4" />
+                          <span className="text-[10px] font-bold hidden sm:inline">{isRecordingLeft ? t("voiceListening") : t("voiceRecordBtn")}</span>
+                        </button>
+
+                        <button 
+                          onClick={() => {
+                            const presets: Record<string, string[]> = {
+                              "Русский": [
+                                "Здравствуйте! Подскажите, пожалуйста, где можно заказать гида?",
+                                "Какое традиционное блюдо обязательно стоит заказать?",
+                                "Сколько стоит билет на экскурсию по историческому центру?",
+                                "Огромное спасибо за подробный рассказ и теплый прием!"
+                              ],
+                              "English": [
+                                "Hello! I am looking for a professional guide here.",
+                                "Which national dish do you highly recommend to try?",
+                                "How much is the ticket for the Registan square excursion?",
+                                "Thank you so much for the detailed story and warm welcome!"
+                              ],
+                              "O'zbekcha": [
+                                "Assalomu alaykum! Menga professional gid kerak edi.",
+                                "Qaysi milliy taomni birinchi bo'lib tatib ko'rishni tavsiya qilasiz?",
+                                "Registon maydoniga kirish chiptasi necha pul turadi?",
+                                "Batafsil ma'lumot va mehmondo'stlik uchun katta rahmat!"
+                              ],
+                              "Türkçe": [
+                                "Merhaba! Profesyonel bir rehber arıyorum.",
+                                "Öncelikle hangi yöresel yemeği denememi tavsiye edersiniz?",
+                                "Registan meydanı turu biletleri ne kadar?",
+                                "Detaylı anlatımınız og sıcak karşılamanız için çok teşekkürler!"
+                              ],
+                              "Deutsch": [
+                                "Hallo! Ich suche einen professionellen Reiseführer.",
+                                "Welches traditionelle Gericht empfehlen Sie mir zu probieren?",
+                                "Wie viel kostet der Eintritt für den Registan-Platz?",
+                                "Vielen Dank für die ausführliche Erklärung und den herzlichen Empfang!"
+                              ]
+                            };
+                            const pool = presets[interpreterLeftLang] || ["Привет!"];
+                            const randomPhrase = pool[Math.floor(Math.random() * pool.length)];
+                            setLeftVerificationText(randomPhrase);
+                            setShowLeftVerifyBlock(true);
+                          }}
+                          className="p-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-500 hover:text-neutral-700 rounded-2xl text-[10px] font-extrabold transition shrink-0 flex items-center space-x-1 shadow-sm cursor-pointer"
+                          title="Сгенерировать фразу"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-yellow-500" />
+                          <span className="hidden md:inline">{t("phraseExampleBtn")}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Translation state loading indicator */}
+              {isInterpreterTranslating && (
+                <div className="absolute inset-x-0 bottom-1/2 -translate-y-1/2 flex justify-center z-55">
+                  <div className="bg-white/95 border border-neutral-200/80 backdrop-blur-md px-5 py-3 rounded-2xl flex items-center space-x-3 shadow-xl animate-pulse">
+                    <span className="w-2 h-2 bg-blue-600 rounded-full animate-ping" />
+                    <span className="text-xs font-bold text-neutral-700 tracking-wide">Перевод Gemini AI...</span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
     </div>
   );

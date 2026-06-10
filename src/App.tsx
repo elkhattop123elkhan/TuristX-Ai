@@ -180,55 +180,57 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-neutral-900 overflow-x-hidden antialiased flex flex-col justify-between">
+    <div className="min-h-screen bg-neutral-50 text-neutral-900 overflow-x-hidden antialiased flex flex-col justify-between">
       
-      <div className="flex-grow flex items-center justify-center p-4">
+      <main className="flex-grow flex items-center justify-center p-4">
         
         {/* LOADING STATE VIEW */}
-        {loading && (
-          <div className="text-center space-y-2 p-12">
-            <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
-            <p className="text-xs text-neutral-400 font-semibold uppercase tracking-wider">{t("loading")}</p>
-          </div>
-        )}
+        <AnimatePresence>
+          {loading && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="text-center space-y-4"
+            >
+              <div className="relative w-16 h-16 mx-auto">
+                <div className="absolute inset-0 border-4 border-blue-100 rounded-full"></div>
+                <div className="absolute inset-0 border-t-4 border-blue-600 rounded-full animate-spin"></div>
+              </div>
+              <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-widest">{t("loading")}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* AUTH FORMS (LOGIN / ONBOARDING ROUTER) */}
         {!loading && !user && (
           <motion.div 
-            initial={{ opacity: 0, scale: 0.97 }} 
-            animate={{ opacity: 1, scale: 1 }} 
-            className="w-full max-w-sm glass-nav rounded-3xl p-8 shadow-2xl relative overflow-hidden text-center border border-white/50"
+            initial={{ opacity: 0, y: 20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-neutral-100 text-center"
           >
-            {/* Branding Accent */}
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-blue-500/10 rounded-full blur-xl"></div>
-            
-            <div className="text-center space-y-1 mb-6">
-              <div className="w-16 h-16 bg-blue-600 text-white rounded-2xl inline-block shadow-lg mb-2 flex items-center justify-center">
-                <Compass className="w-8 h-8" />
+            <div className="mb-8">
+              <div className="w-16 h-16 bg-white border border-neutral-100 rounded-2xl inline-block shadow-lg shadow-blue-500/15 mb-4 overflow-hidden p-1 flex items-center justify-center">
+                <img 
+                  src={brandLogo} 
+                  alt="TuristX AI Logo" 
+                  className="w-full h-full object-contain"
+                  referrerPolicy="no-referrer"
+                />
               </div>
-              <h2 className="font-extrabold text-2xl text-neutral-900 tracking-tight font-display">TuristX <span className="text-blue-600 font-bold">AI</span></h2>
-              <p className="text-xs text-neutral-500 px-4 leading-normal">{t("subtitle")}</p>
+              <h2 className="font-extrabold text-2xl text-neutral-900 tracking-tight">TuristX <span className="text-blue-600 font-bold">AI</span></h2>
+              <p className="text-xs text-neutral-500 mt-1">{t("subtitle")}</p>
             </div>
 
-            {/* Main Auth Buttons */}
-            <div className="space-y-4">
-              <button 
-                id="btn_google_auth"
-                onClick={signInWithGoogle}
-                className="w-full py-3.5 border border-white/60 bg-neutral-950 hover:bg-neutral-900 text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-2.5 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
-              >
-                {/* Visual Vector Google-colored G Icon */}
-                <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 shrink-0">
-                  <path fill="#EA4335" d="M12.24 10.285V14.4h6.887C18.2 16.61 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.82 0 3.486.7 4.757 1.843l3.18-3.18C17.7 1.258 15.114 0 12.24 0c-6.075 0-11 4.925-11 11s4.925 11 11 11c5.684 0 10.536-4.05 11.233-9.5h-11.233z" />
-                </svg>
-                <span>{t("signInGoogle")}</span>
-              </button>
-            </div>
-
-            {/* Footer terms */}
-            <p className="text-center text-[9px] text-neutral-400 mt-6 leading-relaxed">
-              Авторизуясь на платформе TuristX AI, вы соглашаетесь с условиями хранения зашифрованных сессий Firestore.
-            </p>
+            <button 
+              onClick={signInWithGoogle}
+              className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-3 shadow-lg hover:shadow-xl active:scale-[0.98]"
+            >
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
+                <path d="M12.24 10.285V14.4h6.887C18.2 16.61 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.82 0 3.486.7 4.757 1.843l3.18-3.18C17.7 1.258 15.114 0 12.24 0c-6.075 0-11 4.925-11 11s4.925 11 11 11c5.684 0 10.536-4.05 11.233-9.5h-11.233z" />
+              </svg>
+              <span>{t("signInGoogle")}</span>
+            </button>
           </motion.div>
         )}
 
@@ -354,12 +356,9 @@ function MainApp() {
           </div>
         )}
 
-      </div>
+      </main>
 
-      {/* Embedded visual styling credits footer */}
-      <footer className="shrink-0 text-center py-4 text-[9px] text-neutral-400 border-t bg-white">
-         TuristX AI Platform • San Francisco/Inter Pairing UI Framework
-      </footer>
+
 
     </div>
   );

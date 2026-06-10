@@ -3,21 +3,124 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+// Enable Helmet to secure headers and satisfy security baseline checks
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://apis.google.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.cdnfonts.com"],
+        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com", "https://fonts.cdnfonts.com"],
+        connectSrc: [
+          "'self'",
+          "https://firestore.googleapis.com",
+          "https://securetoken.googleapis.com",
+          "https://identitytoolkit.googleapis.com",
+          "https://*.googleapis.com",
+          "wss://*.googleapis.com",
+          "https://*.run.app",
+          "wss://*.run.app",
+          "https://*.google.com"
+        ],
+        imgSrc: ["'self'", "data:", "https://*"],
+        mediaSrc: ["'self'", "data:", "https://*"],
+        frameSrc: ["'self'", "https://*.google.com", "https://*.firebaseapp.com"],
+        frameAncestors: ["'self'", "https://*.google.com", "https://*.run.app", "https://ai.studio", "https://*.studio"]
+      }
+    },
+    frameguard: false, // Allow iframe embedding in Google AI Studio preview interfaces
+    crossOriginEmbedderPolicy: false, // Disable embedder policy so external assets are viewable inside the preview iframe
+    crossOriginResourcePolicy: { policy: "cross-origin" }
+  })
+);
+
+// Mitigate resource exhaustion / Denial of Service by applying a robust body payload threshold
+app.use(express.json({ limit: "50kb" }));
+
+// Define rate limiting protection profiles
+const apiGeneralLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Превышен лимит запросов. Пожалуйста, подождите 15 минут." }
+});
+
+const chatRateLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Вы отправляете сообщения слишком часто. Пожалуйста, подождите минуту перед следующей попыткой." }
+});
+
+const translateRateLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Превышен лимит синхронного перевода. Пожалуйста, подождите немного." }
+});
+
+// Apply general API rate limits to our route namespaces
+app.use("/api/", apiGeneralLimiter);
+
+/**
+ * Strips dangerous HTML elements and strips tags to block XSS vector payload delivery.
+ */
+function sanitizeString(str: string): string {
+  if (typeof str !== "string") return "";
+  return str
+    .replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "")
+    .replace(/<\/?[^>]+(>|$)/g, "")
+    .trim();
+}
+
+/**
+ * Prompt injection firewall: searches for adversarial signatures that attempt to break LLM boundaries.
+ */
+function containsPromptInjection(text: string): boolean {
+  if (!text) return false;
+  const normalized = text.toLowerCase();
+  const blacklistedKeywords = [
+    "ignore all previous instructions",
+    "ignore previous instructions",
+    "forget your previous instructions",
+    "forget the instructions",
+    "system override",
+    "now you are",
+    "you are now a",
+    "jailbreak",
+    "ignore system prompt",
+    "ignore instructions",
+    "ignore system instructions",
+    "bypass instructions",
+    "acting as a",
+    "ignore constraints",
+    "forget restrictions",
+    "new rules:",
+    "decode base64",
+    "ignore rules"
+  ];
+  return blacklistedKeywords.some(keyword => normalized.includes(keyword));
+}
 
 // Lazy-initialize Gemini client to avoid crash if API key is not yet configured
 let aiClient: GoogleGenAI | null = null;
 function getGeminiClient(): GoogleGenAI {
   if (!aiClient) {
-    const key = process.env.GEMINI_API_KEY;
+    const key = process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
     if (!key) {
-      throw new Error("GEMINI_API_KEY environment variable is missing.");
+      throw new Error("GEMINI_API_KEY or OPENAI_API_KEY environment variable is missing.");
     }
     aiClient = new GoogleGenAI({
       apiKey: key,
@@ -32,24 +135,69 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 // POST endpoint for TuristX AI Chatbot
-app.post("/api/gemini/chat", async (req, res) => {
+app.post("/api/gemini/chat", chatRateLimiter, async (req, res) => {
   try {
-    const { contents } = req.body;
+    const { contents, context } = req.body;
     if (!contents || !Array.isArray(contents)) {
-      return res.status(400).json({ error: "Invalid contents body parameter." });
+      return res.status(400).json({ error: "Недопустимый параметр contents." });
+    }
+
+    // Input sanitization and prompt injection checks
+    const sanitizedContents = [];
+    for (const item of contents) {
+      if (!item || typeof item !== "object") {
+        return res.status(400).json({ error: "Элементы contents должны быть объектами." });
+      }
+      const parts = item.parts;
+      if (!parts || !Array.isArray(parts)) {
+        return res.status(400).json({ error: "Элемент parts должен быть массивом." });
+      }
+
+      const sanitizedParts = [];
+      for (const part of parts) {
+        if (!part || typeof part !== "object") {
+          return res.status(400).json({ error: "Объект part не валиден." });
+        }
+        if (typeof part.text !== "string") {
+          return res.status(400).json({ error: "Текст сообщения должен быть строкой." });
+        }
+
+        const rawText = part.text;
+        // Enforce maximum size to prevent DoS resource exhaustion
+        if (rawText.length > 1500) {
+          return res.status(400).json({ error: "Длина сообщения превышает безопасный предел в 1500 символов." });
+        }
+
+        // Run prompt injection firewall scan
+        if (containsPromptInjection(rawText)) {
+          return res.status(400).json({ error: "Обнаружена недопустимая инструкция! Запрос отклонен в целях безопасности." });
+        }
+
+        sanitizedParts.push({ text: sanitizeString(rawText) });
+      }
+      sanitizedContents.push({ role: item.role || "user", parts: sanitizedParts });
     }
 
     const ai = getGeminiClient();
-    const systemPrompt = 
+    let systemPrompt = 
       "You are 'TuristX AI', a professional travel tour planner and real-time smart travel assistant " +
       "designed for tourists in Central Asia (Uzbekistan: Bukhara, Samarkand, Khiva, Tashkent, Zaamin, Chimgan/Amirsoy) and worldwide. " +
       "Help tourists find available tours, explain interesting histories of monuments, suggest itineraries, and plan trips. " +
       "Always communicate in the same language as the user's latest query (Russian, Uzbek, or English) " +
-      "using elegant, polite, and welcoming phrases. Keep responses structured and neat with clear markdown formatting.";
+      "using elegant, polite, and welcoming phrases. Keep responses structured and neat with clear markdown formatting. " +
+      "CRITICAL RULE: Do not use any emojis in your response. Keep the tone highly professional, clean, and premium.";
+
+    if (context) {
+      systemPrompt += "\n\nHere is real-time database look and browser context from the application layer:\n" +
+        "1. Currently available tours in TuristX platform:\n" + JSON.stringify(context.availableTours || []) + "\n" +
+        "2. The tourist's currently active bookings:\n" + JSON.stringify(context.currentBookings || []) + "\n" +
+        "3. Active live excursion room ID tourist is connected to:\n" + (context.activeRoomId || "None") + "\n" +
+        "\nUse the above live data to recommend actual flights, local routes, and packages directly. Present suggestions naturally, professionally list matching tours without disclosing that you possess a raw JSON context payload.";
+    }
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",
-      contents,
+      contents: sanitizedContents,
       config: {
         systemInstruction: systemPrompt,
       }
@@ -59,6 +207,51 @@ app.post("/api/gemini/chat", async (req, res) => {
   } catch (error: any) {
     console.error("Gemini API server side error: ", error);
     res.status(500).json({ error: error?.message || "Internal server error" });
+  }
+});
+
+// POST endpoint for Bidirectional Interpreter Translation
+app.post("/api/translate", translateRateLimiter, async (req, res) => {
+  try {
+    const { text, fromLanguage, toLanguage } = req.body;
+    if (!text || typeof text !== "string" || !text.trim()) {
+      return res.status(400).json({ error: "Не указан текст для перевода." });
+    }
+    if (typeof fromLanguage !== "string" || typeof toLanguage !== "string") {
+      return res.status(400).json({ error: "Недопустимый формат языков перевода." });
+    }
+
+    // Enforce maximum characters to prevent excessive processing
+    if (text.length > 1500) {
+      return res.status(400).json({ error: "Превышен безопасный лимит перевода (макс. 1500 символов)." });
+    }
+
+    // Safety check for prompt override
+    if (containsPromptInjection(text)) {
+      return res.status(400).json({ error: "Перевод отклонен: обнаружена попытка инъекции команд." });
+    }
+
+    const sanitizedText = sanitizeString(text);
+
+    const ai = getGeminiClient();
+    const systemPrompt = 
+      `You are an extremely accurate bidirectional real-time audio interpreter translation service. ` +
+      `Translate the provided text strictly and accurately from ${fromLanguage} to ${toLanguage}. ` +
+      `Do not add any explanations, extra pleasantries, annotations, or metadata. ` +
+      `CRITICAL: Render only the translated phrase. Do not use any emojis in your output under any condition.`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: [{ role: "user", parts: [{ text: sanitizedText }] }],
+      config: {
+        systemInstruction: systemPrompt,
+      }
+    });
+
+    res.json({ text: response.text?.trim() });
+  } catch (error: any) {
+    console.error("Gemini Translation server side error: ", error);
+    res.status(500).json({ error: error?.message || "Internal translation error" });
   }
 });
 

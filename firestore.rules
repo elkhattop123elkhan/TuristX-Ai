@@ -1,8 +1,153 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Default deny ALL collections to secure the database fortress by default.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Cache-friendly helper to retrieve user data
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function hasRole(uid, roleName) {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(uid)) && getUserData(uid).role == roleName;
+    }
+
+    // ---- USERS COLLECTION ----
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && (hasRole(request.auth.uid, 'admin') || resource.data.id == request.auth.uid);
+      
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId 
+                    && request.resource.data.id == userId
+                    && request.resource.data.role == 'tourist' // Ensure no local self-assignment of privilege
+                    && request.resource.data.status == 'active'
+                    && request.resource.data.keys().hasAll(['id', 'firstName', 'lastName', 'role', 'status', 'createdAt'])
+                    && request.resource.data.keys().size() <= 10;
+
+      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId 
+                    && request.resource.data.id == resource.data.id
+                    && request.resource.data.role == resource.data.role // Can never privilege-escalate
+                    && request.resource.data.status == resource.data.status
+                    && request.resource.data.createdAt == resource.data.createdAt;
+                    
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || hasRole(request.auth.uid, 'admin'));
+    }
+
+    // ---- COMPANIES COLLECTION ----
+    match /companies/{companyId} {
+      allow get, list: if isSignedIn() && isValidId(companyId);
+      allow create, update, delete: if isSignedIn() && isValidId(companyId) && hasRole(request.auth.uid, 'admin');
+    }
+
+    // ---- TOURS COLLECTION ----
+    match /tours/{tourId} {
+      // General catalog: readable for everyone (even guest users) to browse tours
+      allow get, list: if true;
+      
+      allow create: if isSignedIn() && isValidId(tourId) 
+                    && (hasRole(request.auth.uid, 'admin') || hasRole(request.auth.uid, 'company'))
+                    && request.resource.data.price is number && request.resource.data.price >= 0
+                    && request.resource.data.title is string && request.resource.data.title.size() <= 150;
+
+      allow update: if isSignedIn() && isValidId(tourId)
+                    && (hasRole(request.auth.uid, 'admin') || hasRole(request.auth.uid, 'company'))
+                    && request.resource.data.companyId == resource.data.companyId;
+
+      allow delete: if isSignedIn() && isValidId(tourId) && (hasRole(request.auth.uid, 'admin') || hasRole(request.auth.uid, 'company'));
+    }
+
+    // ---- BOOKINGS COLLECTION ----
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) 
+                  && (resource.data.touristId == request.auth.uid 
+                      || hasRole(request.auth.uid, 'admin') 
+                      || hasRole(request.auth.uid, 'company'));
+
+      allow list: if isSignedIn() 
+                  && (resource.data.touristId == request.auth.uid 
+                      || hasRole(request.auth.uid, 'admin')
+                      || hasRole(request.auth.uid, 'company'));
+
+      allow create: if isSignedIn() && isValidId(bookingId) 
+                    && request.resource.data.touristId == request.auth.uid
+                    && request.resource.data.status == 'pending' // New bookings start as pending
+                    && request.resource.data.price is number && request.resource.data.price >= 0;
+
+      allow update: if isSignedIn() && isValidId(bookingId)
+                    && (
+                      // Either tourist modifies/cancels their booking, but cannot change price or tourId
+                      (request.auth.uid == resource.data.touristId 
+                       && request.resource.data.touristId == resource.data.touristId
+                       && request.resource.data.tourId == resource.data.tourId
+                       && request.resource.data.price == resource.data.price
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'touristPhone']))
+                      ||
+                      // Or admin/company modifies booking
+                      hasRole(request.auth.uid, 'admin') || hasRole(request.auth.uid, 'company')
+                    );
+
+      allow delete: if isSignedIn() && isValidId(bookingId) 
+                    && (resource.data.touristId == request.auth.uid || hasRole(request.auth.uid, 'admin'));
+    }
+
+    // ---- ROOMS COLLECTION ----
+    match /rooms/{roomId} {
+      allow get, list: if isSignedIn() && isValidId(roomId);
+      
+      allow create: if isSignedIn() && isValidId(roomId) 
+                    && (hasRole(request.auth.uid, 'guide') || hasRole(request.auth.uid, 'admin'));
+
+      allow update: if isSignedIn() && isValidId(roomId) 
+                    && (resource.data.guideId == request.auth.uid || hasRole(request.auth.uid, 'admin'));
+
+      allow delete: if isSignedIn() && isValidId(roomId) 
+                    && (resource.data.guideId == request.auth.uid || hasRole(request.auth.uid, 'admin'));
+
+      // ---- SUB-COLLECTION: MESSAGES ----
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && isValidId(messageId);
+        
+        allow create: if isSignedIn() && isValidId(messageId)
+                      && request.resource.data.senderId == request.auth.uid
+                      && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+
+        allow update, delete: if isSignedIn() && isValidId(messageId) 
+                              && (resource.data.senderId == request.auth.uid || hasRole(request.auth.uid, 'admin'));
+      }
+
+      // ---- SUB-COLLECTION: NEWS ----
+      match /news/{newsId} {
+        allow get, list: if isSignedIn() && isValidId(newsId);
+        
+        allow create, update, delete: if isSignedIn() && isValidId(newsId)
+                                      && (get(/databases/$(database)/documents/rooms/$(roomId)).data.guideId == request.auth.uid 
+                                          || hasRole(request.auth.uid, 'admin'));
+      }
+
+      // ---- SUB-COLLECTION: PARTICIPANTS ----
+      match /participants/{participantId} {
+        allow get, list: if isSignedIn() && isValidId(participantId);
+        
+        allow create, update: if isSignedIn() && isValidId(participantId) && request.auth.uid == participantId;
+        
+        allow delete: if isSignedIn() && isValidId(participantId) 
+                      && (request.auth.uid == participantId 
+                          || get(/databases/$(database)/documents/rooms/$(roomId)).data.guideId == request.auth.uid
+                          || hasRole(request.auth.uid, 'admin'));
+      }
     }
   }
 }
