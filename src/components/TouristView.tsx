@@ -43,6 +43,7 @@ export default function TouristView() {
   
   // My Bookings Data
   const [myBookings, setMyBookings] = useState<BookingType[]>([]);
+  const [allBookings, setAllBookings] = useState<BookingType[]>([]);
   
   // Dynamic Realtime Excursion Room Connection State
   const [roomCodeInput, setRoomCodeInput] = useState("");
@@ -318,9 +319,15 @@ export default function TouristView() {
       setTours(list);
     }, (err) => handleFirestoreError(err, OperationType.LIST, "tours"));
 
+    const unsubAllBookings = onSnapshot(collection(db, "bookings"), (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as BookingType));
+      setAllBookings(list);
+    }, (err) => handleFirestoreError(err, OperationType.LIST, "bookings"));
+
     return () => {
       unsubCompanies();
       unsubTours();
+      unsubAllBookings();
     };
   }, []);
 
@@ -444,6 +451,30 @@ export default function TouristView() {
       }, 3000);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, "bookings");
+    }
+  };
+
+  // Cancel Booking
+  const handleCancelBooking = async (bookingId: string, tourTitle: string) => {
+    if (!confirm(language === "ru" ? `Вы уверены, что хотите отменить бронирование тура "${tourTitle}"?` : language === "uz" ? `Siz rostdan ham "${tourTitle}" turobini bekor qilmoqchimisiz?` : `Are you sure you want to cancel booking for "${tourTitle}"?`)) return;
+    try {
+      await updateDoc(doc(db, "bookings", bookingId), {
+        status: "cancelled"
+      });
+      addNotification(language === "ru" ? `Вы отменили бронирование тура: ${tourTitle}` : `Tour booking cancelled: ${tourTitle}`);
+    } catch (err) {
+      console.error("Failed to cancel booking:", err);
+    }
+  };
+
+  // Delete Booking History Record
+  const handleDeleteBookingRecord = async (bookingId: string, tourTitle: string) => {
+    if (!confirm(language === "ru" ? `Вы действительно хотите навсегда удалить запись о бронировании "${tourTitle}" из истории?` : `Do you really want to permanently delete booking record for "${tourTitle}"?`)) return;
+    try {
+      await deleteDoc(doc(db, "bookings", bookingId));
+      addNotification(language === "ru" ? `Запись о бронировании "${tourTitle}" удалена.` : `Booking record deleted.`);
+    } catch (err) {
+      console.error("Failed to delete booking record:", err);
     }
   };
 
@@ -1130,6 +1161,11 @@ export default function TouristView() {
                       const isFrozen = agency ? agency.status === "frozen" : false;
                       if (isFrozen) return null; // Frozen companies are hidden!
 
+                      const tourBookings = allBookings.filter(b => b.tourId === tour.id && b.status !== "cancelled");
+                      const bookedCount = tourBookings.length;
+                      const maxPeople = tour.maxPeople || 0;
+                      const isFull = maxPeople > 0 && bookedCount >= maxPeople;
+
                       return (
                         <div key={tour.id} className="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-4 shadow-sm hover:shadow-md transition relative duration-350 border border-white/45">
                           {tour.photoUrl && (
@@ -1137,7 +1173,7 @@ export default function TouristView() {
                           )}
                           <div className="flex-grow flex flex-col justify-between">
                             <div>
-                              <div className="flex items-center justify-between">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span className="bg-blue-500/10 text-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase border border-blue-500/10">
                                   {agency ? agency.name : "Company"}
                                 </span>
@@ -1148,16 +1184,45 @@ export default function TouristView() {
                               {tour.routeDescription && (
                                 <p className="text-[10px] text-neutral-400 mt-1 italic font-mono">{t("route")}: {tour.routeDescription}</p>
                               )}
+
+                              {/* Capacity and Guide display */}
+                              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold">
+                                {maxPeople > 0 ? (
+                                  <span className={`px-2 py-0.5 rounded-md border ${
+                                    isFull 
+                                      ? "bg-rose-50 border-rose-200 text-rose-600" 
+                                      : "bg-emerald-50 border-emerald-100 text-emerald-600"
+                                  }`}>
+                                    {language === "ru" ? `Места: ${bookedCount} / ${maxPeople}` : `Slots: ${bookedCount} / ${maxPeople}`}
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-neutral-600">
+                                    {language === "ru" ? "Места: Без ограничений" : "Slots: Unlimited"}
+                                  </span>
+                                )}
+
+                                {tour.guideName && (
+                                  <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-600">
+                                    👤 {language === "ru" ? `Гид: ${tour.guideName}` : `Guide: ${tour.guideName}`}
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             <button 
                               onClick={() => {
+                                if (isFull) return;
                                 setSelectedTour(tour);
                                 setBookingDate(tour.dates[0] || "");
                               }}
-                              className="self-start mt-3 px-5 py-2 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold scale-active transition shadow-sm hover:shadow-md"
+                              disabled={isFull}
+                              className={`self-start mt-3 px-5 py-2 rounded-xl text-xs font-bold scale-active transition shadow-sm hover:shadow-md ${
+                                isFull 
+                                  ? "bg-neutral-300 text-neutral-500 cursor-not-allowed" 
+                                  : "bg-neutral-950 hover:bg-neutral-800 text-white cursor-pointer"
+                              }`}
                             >
-                              {t("bookNow")}
+                              {isFull ? (language === "ru" ? "Мест нет" : "Fully Booked") : t("bookNow")}
                             </button>
                           </div>
                         </div>
@@ -1225,6 +1290,27 @@ export default function TouristView() {
                           <p className="text-neutral-400 text-[10px] uppercase font-bold">Оплачено/Стоимость</p>
                           <p className="text-neutral-700 font-medium">${b.price}</p>
                         </div>
+                      </div>
+
+                      {/* Cancel/Delete actions */}
+                      <div className="flex gap-2.5 mt-3.5 pt-2.5 justify-end border-t border-neutral-100">
+                        {b.status !== "cancelled" ? (
+                          <button
+                            onClick={() => handleCancelBooking(b.id, b.tourName || "Тур")}
+                            className="text-[10px] font-extrabold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 border border-rose-100 rounded-xl px-3 py-1.5 transition cursor-pointer flex items-center gap-1"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>{language === "ru" ? "Отменить бронь" : language === "uz" ? "Bekor qilish" : "Cancel booking"}</span>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleDeleteBookingRecord(b.id, b.tourName || "Тур")}
+                            className="text-[10px] font-extrabold text-neutral-500 hover:text-neutral-700 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-1.5 transition cursor-pointer flex items-center gap-1"
+                          >
+                            <Trash2 className="w-3 h-3 text-neutral-400" />
+                            <span>{language === "ru" ? "Удалить из истории" : language === "uz" ? "Tarixdan o'chirish" : "Delete from history"}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}

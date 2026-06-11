@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { 
   Plus, Play, Check, Trash2, ShieldAlert, Award, FileText, Calendar, 
   Map, BarChart2, DollarSign, Activity, Users, Globe, Trash, Settings,
-  LogOut
+  LogOut, Edit
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "../lib/i18n";
@@ -43,6 +43,9 @@ export default function CompanyView() {
   const [newTourPrice, setNewTourPrice] = useState<number>(100);
   const [newTourDates, setNewTourDates] = useState(""); // Comma split e.g. "2026-06-10, 2026-06-15"
   const [newTourPhoto, setNewTourPhoto] = useState("");
+  const [newTourMaxPeople, setNewTourMaxPeople] = useState<number>(15);
+  const [newTourGuideId, setNewTourGuideId] = useState<string>("");
+  const [editingTourId, setEditingTourId] = useState<string | null>(null);
   const [tourSuccessMessage, setTourSuccessMessage] = useState("");
 
   // Inbound Bookings Manager
@@ -190,7 +193,7 @@ export default function CompanyView() {
     }
   };
 
-  // Tour Package Insertion
+  // Create or Update Tour Package
   const handleCreateTour = async () => {
     if (!newTourTitle.trim() || !newTourDesc.trim() || !companyProfile) return;
     
@@ -204,33 +207,74 @@ export default function CompanyView() {
       parsedDates.push(new Date().toISOString().split("T")[0]); // Default today
     }
 
+    // Get selected guide's details
+    const selectedGuide = guidesList.find(g => g.id === newTourGuideId);
+    const guideName = selectedGuide ? `${selectedGuide.firstName} ${selectedGuide.lastName}`.trim() : "";
+
     try {
-      const ref = doc(collection(db, "tours"));
+      const isEditing = !!editingTourId;
+      const targetId = isEditing ? editingTourId : doc(collection(db, "tours")).id;
+      const ref = doc(db, "tours", targetId);
+      
       const payload: TourType = {
-        id: ref.id,
+        id: targetId,
         companyId: companyProfile.id,
         title: newTourTitle.trim(),
         description: newTourDesc.trim(),
         routeDescription: newTourRoute.trim(),
         price: Number(newTourPrice),
         dates: parsedDates,
+        maxPeople: newTourMaxPeople > 0 ? Number(newTourMaxPeople) : 0,
+        guideId: newTourGuideId || "",
+        guideName: guideName || "",
         photoUrl: newTourPhoto.trim() || "https://images.unsplash.com/photo-1540959733332-eab4deceeaf7",
-        createdAt: new Date()
+        createdAt: isEditing 
+          ? (myTours.find(t => t.id === targetId)?.createdAt || new Date()) 
+          : new Date()
       };
 
       await setDoc(ref, payload);
-      setTourSuccessMessage("Тур пакет успешно добавлен!");
+      setTourSuccessMessage(isEditing ? "Тур пакет успешно изменен!" : "Тур пакет успешно добавлен!");
+      
+      // Reset inputs
       setNewTourTitle("");
       setNewTourDesc("");
       setNewTourRoute("");
       setNewTourPrice(100);
       setNewTourDates("");
       setNewTourPhoto("");
+      setNewTourMaxPeople(15);
+      setNewTourGuideId("");
+      setEditingTourId(null);
 
       setTimeout(() => setTourSuccessMessage(""), 4000);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, "tours");
     }
+  };
+
+  const startEditingTour = (tour: TourType) => {
+    setEditingTourId(tour.id);
+    setNewTourTitle(tour.title);
+    setNewTourDesc(tour.description);
+    setNewTourRoute(tour.routeDescription || "");
+    setNewTourPrice(tour.price);
+    setNewTourDates(tour.dates.join(", "));
+    setNewTourPhoto(tour.photoUrl || "");
+    setNewTourMaxPeople(tour.maxPeople || 15);
+    setNewTourGuideId(tour.guideId || "");
+  };
+
+  const cancelEditingTour = () => {
+    setEditingTourId(null);
+    setNewTourTitle("");
+    setNewTourDesc("");
+    setNewTourRoute("");
+    setNewTourPrice(100);
+    setNewTourDates("");
+    setNewTourPhoto("");
+    setNewTourMaxPeople(15);
+    setNewTourGuideId("");
   };
 
   // Delete tour
@@ -579,9 +623,21 @@ export default function CompanyView() {
                   exit={{ opacity: 0, x: -10 }}
                   className="space-y-6"
                 >
-                  {/* Create tour package card */}
+                  {/* Create / Edit tour package card */}
                   <div className="bg-white border text-xs border-neutral-200 rounded-3xl p-6 shadow-sm space-y-4">
-                    <h3 className="font-bold text-sm text-neutral-800 border-b pb-2">{t("addTour")}</h3>
+                    <div className="flex justify-between items-center border-b pb-2">
+                      <h3 className="font-bold text-sm text-neutral-800">
+                        {editingTourId ? "⭐️ Редактирование Тур Пакета" : t("addTour")}
+                      </h3>
+                      {editingTourId && (
+                        <button 
+                          onClick={cancelEditingTour}
+                          className="px-3 py-1 text-[10px] bg-neutral-100 hover:bg-neutral-200 text-neutral-600 rounded-lg font-bold"
+                        >
+                          Отменить редактирование
+                        </button>
+                      )}
+                    </div>
 
                     {tourSuccessMessage && (
                       <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-700 font-semibold mb-2">{tourSuccessMessage}</div>
@@ -642,6 +698,34 @@ export default function CompanyView() {
                         />
                       </div>
 
+                      <div className="space-y-1">
+                        <label className="text-[10px] uppercase font-bold text-neutral-400">Лимит вместимости (макс. количество участников)</label>
+                        <input 
+                          type="number" 
+                          min={0}
+                          value={newTourMaxPeople} 
+                          onChange={(e) => setNewTourMaxPeople(Number(e.target.value))}
+                          placeholder="Например: 15 (0 — без ограничений)"
+                          className="w-full bg-neutral-50 border rounded-xl p-2.5 text-neutral-800 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] uppercase font-bold text-neutral-400">Назначить / передать гиду</label>
+                        <select
+                          value={newTourGuideId}
+                          onChange={(e) => setNewTourGuideId(e.target.value)}
+                          className="w-full bg-neutral-50 border rounded-xl p-2.5 text-neutral-800 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                        >
+                          <option value="">-- Без назначенного гида --</option>
+                          {guidesList.map(g => (
+                            <option key={g.id} value={g.id}>
+                              👤 {g.firstName} {g.lastName} ({g.email})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
                       <div className="space-y-1 col-span-2">
                         <label className="text-[10px] uppercase font-bold text-neutral-400">{t("tourDesc")}</label>
                         <textarea 
@@ -653,12 +737,22 @@ export default function CompanyView() {
                       </div>
                     </div>
 
-                    <button 
-                      onClick={handleCreateTour}
-                      className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-500/10 scale-active transition"
-                    >
-                      {t("addTour")}
-                    </button>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={handleCreateTour}
+                        className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-500/10 scale-active transition"
+                      >
+                        {editingTourId ? "Сохранить изменения" : t("addTour")}
+                      </button>
+                      {editingTourId && (
+                        <button 
+                          onClick={cancelEditingTour}
+                          className="px-6 py-2.5 bg-neutral-200 hover:bg-neutral-300 text-neutral-800 rounded-xl font-bold transition"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Tours listed cards */}
@@ -682,15 +776,41 @@ export default function CompanyView() {
                                 </div>
                                 <p className="text-[10px] text-neutral-500 line-clamp-2 mt-0.5">{tour.description}</p>
                                 <p className="text-[9px] text-neutral-400 mt-1 italic">Даты: {tour.dates.join(", ")}</p>
+                                
+                                {/* Capacity & Guide Info */}
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                  <span className="text-[9px] font-mono font-bold px-2 py-0.5 bg-sky-50 text-sky-600 border border-sky-150 rounded">
+                                    Вместимость: {tour.maxPeople && tour.maxPeople > 0 ? `${tour.maxPeople} чел.` : "Без ограничений"}
+                                  </span>
+                                  {tour.guideName && (
+                                    <span className="text-[9px] font-mono font-bold px-2 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-150 rounded">
+                                      👤 Гид: {tour.guideName}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
 
-                              <button 
-                                onClick={() => handleDeleteTour(tour.id)}
-                                className="self-start mt-2 p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
-                              >
-                                <Trash className="w-3.5 h-3.5" />
-                                <span>{t("delete")}</span>
-                              </button>
+                              <div className="flex gap-2 mt-3">
+                                <button 
+                                  onClick={() => {
+                                    startEditingTour(tour);
+                                    // Scroll to form smoothly
+                                    window.scrollTo({ top: 0, behavior: "smooth" });
+                                  }}
+                                  className="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
+                                >
+                                  <Edit className="w-3.5 h-3.5" />
+                                  <span>Редактировать</span>
+                                </button>
+
+                                <button 
+                                  onClick={() => handleDeleteTour(tour.id)}
+                                  className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
+                                >
+                                  <Trash className="w-3.5 h-3.5" />
+                                  <span>{t("delete")}</span>
+                                </button>
+                              </div>
                             </div>
                           </div>
                         ))}

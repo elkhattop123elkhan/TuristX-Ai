@@ -8,9 +8,9 @@ import { useTranslation } from "../lib/i18n";
 import { db, auth, handleFirestoreError, OperationType } from "../lib/firebase";
 import { 
   collection, doc, setDoc, updateDoc, deleteDoc, 
-  onSnapshot, query, orderBy, serverTimestamp, getDocs
+  onSnapshot, query, orderBy, serverTimestamp, getDocs, where
 } from "firebase/firestore";
-import { RoomType, MessageType, NewsAnnouncementType, ParticipantType, PlaceStop } from "../types";
+import { RoomType, MessageType, NewsAnnouncementType, ParticipantType, PlaceStop, TourType, BookingType } from "../types";
 // @ts-ignore
 import brandLogo from "../assets/images/brand_logo_turistx_1780685202289.png";
 
@@ -42,6 +42,8 @@ export default function GuideView() {
   const [newsText, setNewsText] = useState("");
   const [showActiveRoomConsole, setShowActiveRoomConsole] = useState(false);
   const [sessTab, setSessTab] = useState<"chat" | "map" | "tourists">("chat");
+  const [assignedTours, setAssignedTours] = useState<TourType[]>([]);
+  const [matchingBookings, setMatchingBookings] = useState<BookingType[]>([]);
 
   const user = auth.currentUser;
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -101,6 +103,38 @@ export default function GuideView() {
       unsubNews();
     };
   }, [activeRoom]);
+
+  // Synchronise assigned tours and customer bookings assigned to this guide
+  useEffect(() => {
+    if (!user) return;
+    const qTours = query(collection(db, "tours"), where("guideId", "==", user.uid));
+    const unsubTours = onSnapshot(qTours, (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as TourType));
+      setAssignedTours(list);
+    }, (err) => handleFirestoreError(err, OperationType.LIST, "tours"));
+
+    const unsubBookings = onSnapshot(collection(db, "bookings"), (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as BookingType));
+      setMatchingBookings(list);
+    }, (err) => handleFirestoreError(err, OperationType.LIST, "bookings"));
+
+    return () => {
+      unsubTours();
+      unsubBookings();
+    };
+  }, [user]);
+
+  // Reject booking assigned to this guide
+  const handleRejectBookingByGuide = async (bookingId: string) => {
+    if (!confirm("Вы действительно хотите отклонить этого участника из вашего тура?")) return;
+    try {
+      await updateDoc(doc(db, "bookings", bookingId), {
+        status: "cancelled"
+      });
+    } catch (e) {
+      console.error("Error cancelling booking by guide:", e);
+    }
+  };
 
   // Room Creation Action
   const handleOpenRoom = async () => {
@@ -391,6 +425,101 @@ export default function GuideView() {
                 <Play className="w-4 h-4" />
                 <span>{t("createRoomBtn")}</span>
               </button>
+            </div>
+          </div>
+
+          {/* ASSIGNED TOURS & DELEGATED BOOKINGS AREA */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* ASSIGNED TOURS CARD */}
+            <div className="bg-white/70 backdrop-blur-3xl border border-white/50 rounded-[40px] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] space-y-4">
+              <h3 className="font-bold text-gray-950 text-base flex items-center gap-2 border-b border-gray-200 pb-3">
+                <Compass className="w-5 h-5 text-blue-600 animate-spin-slow" />
+                <span>Мои закрепленные тур-пакеты ({assignedTours.length})</span>
+              </h3>
+
+              {assignedTours.length === 0 ? (
+                <p className="text-xs text-neutral-400 py-4 text-center">Агентство пока не назначило вам активные туры.</p>
+              ) : (
+                <div className="space-y-3">
+                  {assignedTours.map(t => {
+                    const tourBookings = matchingBookings.filter(b => b.tourId === t.id && b.status !== "cancelled");
+                    const maxCap = t.maxPeople || 0;
+                    return (
+                      <div key={t.id} className="p-3 bg-neutral-50 rounded-2xl border border-neutral-150/40">
+                        <h4 className="font-bold text-xs text-neutral-800">{t.title}</h4>
+                        <p className="text-[10px] text-neutral-500 line-clamp-1 mt-0.5">{t.description}</p>
+                        <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono font-bold">
+                          <span className="text-blue-600">${t.price}</span>
+                          <span className="px-2 py-0.5 rounded bg-white border">
+                            Загрузка: {tourBookings.length} / {maxCap > 0 ? maxCap : "∞"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* MANAGED CLIENT BOOKINGS (REJECT THEM HERE!) */}
+            <div className="bg-white/70 backdrop-blur-3xl border border-white/50 rounded-[40px] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] space-y-4">
+              <h3 className="font-bold text-gray-950 text-base flex items-center gap-2 border-b border-gray-200 pb-3">
+                <Users2 className="w-5 h-5 text-indigo-600" />
+                <span>Бронирования и состав групп</span>
+              </h3>
+
+              {assignedTours.length === 0 ? (
+                <p className="text-xs text-neutral-400 py-4 text-center">Нет назначенных туров для просмотра участников.</p>
+              ) : (
+                <div className="space-y-3">
+                  {(() => {
+                    const myTourIds = assignedTours.map(t => t.id);
+                    const relevantBookings = matchingBookings.filter(b => myTourIds.includes(b.tourId));
+
+                    if (relevantBookings.length === 0) {
+                      return <p className="text-xs text-neutral-400 py-4 text-center">Зарегистрированных участников пока нет.</p>;
+                    }
+
+                    return relevantBookings.map(b => {
+                      const associatedTour = assignedTours.find(t => t.id === b.tourId);
+                      return (
+                        <div key={b.id} className="p-3 bg-neutral-50 rounded-2xl border border-neutral-150/40 flex flex-col justify-between gap-3">
+                          <div>
+                            <div className="flex justify-between items-start gap-2">
+                              <div>
+                                <h5 className="font-bold text-xs text-neutral-800">{b.touristName}</h5>
+                                <p className="text-[10px] text-neutral-500 font-mono italic">{b.touristPhone}</p>
+                              </div>
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded font-mono ${
+                                b.status === "approved" 
+                                  ? "bg-emerald-50 text-emerald-600 border border-emerald-100" 
+                                  : b.status === "cancelled"
+                                  ? "bg-rose-50 text-rose-600 border border-rose-100"
+                                  : "bg-amber-50 text-amber-600 border border-amber-100"
+                              }`}>
+                                {b.status?.toUpperCase() || "PENDING"}
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-neutral-600 mt-1.5 font-semibold">
+                              Тур: <span className="text-neutral-800">{associatedTour?.title || b.tourTitle}</span>
+                            </p>
+                            <p className="text-[9px] text-neutral-400 font-mono mt-0.5">Дата: {b.date}</p>
+                          </div>
+
+                          {b.status !== "cancelled" && (
+                            <button
+                              onClick={() => handleRejectBookingByGuide(b.id)}
+                              className="self-end px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 hover:text-rose-700 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer"
+                            >
+                              Отклонить участника
+                            </button>
+                          )}
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              )}
             </div>
           </div>
         </div>

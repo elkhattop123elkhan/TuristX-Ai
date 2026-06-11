@@ -9,6 +9,7 @@ import rateLimit from "express-rate-limit";
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = 3000;
 
 // Enable Helmet to secure headers and satisfy security baseline checks

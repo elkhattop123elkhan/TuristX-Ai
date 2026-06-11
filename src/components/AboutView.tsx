@@ -554,36 +554,76 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
           {activeSubTab === "main" && (
             <motion.div
               key="main"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
               className="max-w-6xl mx-auto space-y-12"
+              initial={{ perspective: 1000 }}
             >
               
               {/* IMMERSIVE MONUMENTAL HERO COMPONENT MATCHING SCREENSHOT */}
-              <div className="bg-[#050C1E]/60 border border-blue-500/10 rounded-[40px] p-6 lg:p-14 shadow-2xl relative overflow-hidden text-center flex flex-col items-center">
-                <div className="absolute -right-32 -top-32 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
-                <div className="absolute -left-32 -bottom-32 w-96 h-96 bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none" />
-                
+              <motion.div 
+                className="bg-[#050C1E]/60 border border-blue-500/10 rounded-[40px] p-6 lg:p-14 shadow-2xl relative overflow-hidden text-center flex flex-col items-center"
+                initial={{ opacity: 0, rotateX: 30, y: 50 }}
+                animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                transition={{ duration: 0.8, type: "spring" }}
+              >
+                {/* 3D Particle Background Simulation */}
+                <motion.div className="absolute inset-0 z-0">
+                  {[...Array(20)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute bg-blue-500/20 rounded-full"
+                      initial={{ 
+                        x: Math.random() * 1000 - 500, 
+                        y: Math.random() * 1000 - 500,
+                        opacity: 0,
+                        scale: 0
+                      }}
+                      animate={{ 
+                        x: Math.random() * 800 - 400, 
+                        y: Math.random() * 800 - 400,
+                        opacity: [0, 0.5, 0],
+                        scale: Math.random() * 2 + 0.5
+                      }}
+                      transition={{ 
+                        duration: Math.random() * 5 + 5, 
+                        repeat: Infinity,
+                        repeatType: "reverse"
+                      }}
+                      style={{ 
+                        width: Math.random() * 10 + 5, 
+                        height: Math.random() * 10 + 5 
+                      }}
+                    />
+                  ))}
+                </motion.div>
+
                 {/* Simulated Floating Blue Pill */}
-                <div className="inline-flex items-center space-x-2 bg-blue-950/80 border border-blue-500/30 text-blue-400 text-xs font-bold px-4 py-2 rounded-full mb-6 shadow-[0_0_15px_rgba(59,130,246,0.15)] backdrop-blur-md">
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="inline-flex items-center space-x-2 bg-blue-950/80 border border-blue-500/30 text-blue-400 text-xs font-bold px-4 py-2 rounded-full mb-6 shadow-[0_0_15px_rgba(59,130,246,0.15)] backdrop-blur-md relative z-10"
+                >
                   <Zap className="w-3.5 h-3.5 text-blue-400 fill-blue-400 animate-pulse" />
                   <span className="font-mono uppercase tracking-wider">{t.heroBadge}</span>
-                </div>
+                </motion.div>
                 
                 {/* Gigantic Title from Screenshot */}
                 <h2 className="text-4xl sm:text-6xl lg:text-7.5xl font-black tracking-tight text-white leading-tight max-w-4xl relative z-10 selection:bg-cyan-500/20">
                   {t.heroTitle} <br className="hidden sm:inline" />
-                  <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-yellow-400 bg-clip-text text-transparent drop-shadow-lg">
+                  <motion.span 
+                    className="bg-gradient-to-r from-blue-400 via-cyan-300 to-yellow-400 bg-clip-text text-transparent drop-shadow-lg"
+                    whileHover={{ scale: 1.05 }}
+                  >
                     {t.heroWithAI}
-                  </span>
+                  </motion.span>
                 </h2>
                 
                 {/* Description block */}
-                <p className="text-slate-400 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed mt-6 font-medium">
+                <p className="text-slate-400 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed mt-6 font-medium relative z-10">
                   {t.heroSub}
                 </p>
+
+                {/* Simulated Interactive Search Input... */}
 
                 {/* Simulated Interactive Search Input from Screenshot with dynamic focus indicator */}
                 <div className="w-full max-w-2xl mt-8 p-1.5 bg-slate-900/90 border border-white/10 rounded-2xl flex items-center shadow-3xl hover:border-blue-500/45 transition duration-300">
@@ -625,7 +665,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                     {t.exploreDestBtn}
                   </button>
                 </div>
-              </div>
+              </motion.div>
 
               {/* STATS AREA FROM SCREENSHOT (IMPROVED DESIGNS) */}
               <div className="bg-[#050C1E]/40 border border-white/5 rounded-[36px] p-8 space-y-6">

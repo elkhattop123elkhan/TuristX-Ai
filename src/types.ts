@@ -38,6 +38,9 @@ export interface TourType {
   photoUrl?: string;
   price: number;
   dates: string[]; // List of available slots (e.g. "2026-06-10", "2026-06-15")
+  maxPeople?: number; // Unlimited or custom max limit of people
+  guideId?: string; // The guide assigned to this tour
+  guideName?: string; // The assigned guide's visible name
   createdAt: any;
 }
 

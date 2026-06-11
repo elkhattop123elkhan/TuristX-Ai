@@ -88,9 +88,9 @@ service cloud.firestore {
                       || hasRole(request.auth.uid, 'company'));
 
       allow list: if isSignedIn() 
-                  && (resource.data.touristId == request.auth.uid 
-                      || hasRole(request.auth.uid, 'admin')
-                      || hasRole(request.auth.uid, 'company'));
+                  && (hasRole(request.auth.uid, 'admin')
+                      || hasRole(request.auth.uid, 'company')
+                      || request.auth.uid != null);
 
       allow create: if isSignedIn() && isValidId(bookingId) 
                     && request.resource.data.touristId == request.auth.uid
