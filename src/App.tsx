@@ -296,9 +296,9 @@ function MainApp() {
           {/* AUTH FORMS (LOGIN / ONBOARDING ROUTER) */}
           {!loading && !user && (
             <motion.div 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-neutral-100 text-center"
+              initial={{ opacity: 0, scale: 0.95 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[60px] p-10 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 text-center"
             >
               <div className="mb-6">
                 <div className="w-16 h-16 bg-white border border-neutral-100 rounded-2xl inline-block shadow-lg shadow-blue-500/15 mb-3 overflow-hidden p-1 flex items-center justify-center">
@@ -324,7 +324,7 @@ function MainApp() {
               {/* GOOGLE SIGN IN */}
               <button 
                 onClick={signInWithGoogle}
-                className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-3 shadow-md hover:shadow-lg active:scale-[0.98]"
+                className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-3 shadow-md hover:shadow-lg active:scale-[0.98]"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
                   <path d="M12.24 10.285V14.4h6.887C18.2 16.61 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.82 0 3.486.7 4.757 1.843l3.18-3.18C17.7 1.258 15.114 0 12.24 0c-6.075 0-11 4.925-11 11s4.925 11 11 11c5.684 0 10.536-4.05 11.233-9.5h-11.233z" />
@@ -349,7 +349,7 @@ function MainApp() {
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
                     placeholder="company@domain.com"
-                    className="w-full bg-neutral-50 border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                   />
                 </div>
 
@@ -361,13 +361,13 @@ function MainApp() {
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-neutral-50 border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                   />
                 </div>
 
                 <button 
                   type="submit"
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4"
+                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{isRegistering ? "Зарегистрироваться" : "Войти"}</span>
@@ -400,7 +400,7 @@ function MainApp() {
             <motion.div 
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
-              className="w-full max-w-sm bg-white border border-neutral-200 rounded-3xl p-6 shadow-2xl space-y-4"
+              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[60px] p-10 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 space-y-4"
             >
               <div className="text-center pb-2 border-b">
                 <div className="p-2.5 bg-blue-50 text-blue-600 rounded-full inline-block mb-1">
@@ -419,7 +419,7 @@ function MainApp() {
                       value={onbFirstName} 
                       onChange={(e) => setOnbFirstName(e.target.value)} 
                       placeholder="Алиев"
-                      className="w-full bg-neutral-50 border rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                     />
                   </div>
                   <div className="space-y-1">
@@ -429,7 +429,7 @@ function MainApp() {
                       value={onbLastName} 
                       onChange={(e) => setOnbLastName(e.target.value)}
                       placeholder="Элхан" 
-                      className="w-full bg-neutral-50 border rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                     />
                   </div>
                 </div>
@@ -441,7 +441,7 @@ function MainApp() {
                       type="number" 
                       value={onbYear} 
                       onChange={(e) => setOnbYear(Number(e.target.value))} 
-                      className="w-full bg-neutral-50 border rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none transition"
+                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition"
                     />
                   </div>
                   <div className="space-y-1">
@@ -449,7 +449,7 @@ function MainApp() {
                     <select 
                       value={onbGender} 
                       onChange={(e: any) => setOnbGender(e.target.value)}
-                      className="w-full bg-neutral-50 border rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:outline-none transition"
+                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition"
                     >
                       <option value="male">{t("male")}</option>
                       <option value="female">{t("female")}</option>
@@ -465,7 +465,7 @@ function MainApp() {
                     value={onbPhone} 
                     onChange={(e) => setOnbPhone(e.target.value)} 
                     placeholder="+99890XXXXXXX или @telegram"
-                    className="w-full bg-neutral-50 border rounded-lg p-2 focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                   />
                 </div>
 
