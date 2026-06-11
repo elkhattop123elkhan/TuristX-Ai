@@ -29,6 +29,7 @@ function MainApp() {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   // Onboarding registration form states
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -42,6 +43,7 @@ function MainApp() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setLoading(true);
+      setSyncError(null);
       if (currentUser) {
         setUser(currentUser);
         await syncUserProfile(currentUser);
@@ -138,8 +140,9 @@ function MainApp() {
         setNeedsOnboarding(true);
         setLoading(false);
       }
-    } catch (err) {
-      handleFirestoreError(err, OperationType.GET, `users/${currentUser.uid}`);
+    } catch (err: any) {
+      console.error("Critical Profile Sync Error: ", err);
+      setSyncError(err?.message || String(err));
       setLoading(false);
     }
   };
@@ -346,6 +349,40 @@ function MainApp() {
               >
                 Выйти из системы
               </button>
+            </div>
+          )}
+
+          {/* Sync / Authentication Error Safe state */}
+          {!loading && user && syncError && (
+            <div className="max-w-md mx-auto bg-white border border-neutral-200 rounded-3xl p-6 text-center space-y-4 shadow-xl">
+              <AlertCircle className="w-12 h-12 text-amber-500 mx-auto animate-pulse" />
+              <h3 className="font-extrabold text-neutral-950 text-base">Ошибка синхронизации</h3>
+              <p className="text-xs text-neutral-500 leading-relaxed">
+                Не удалось загрузить или инициализировать Ваш профиль. Это может быть связано с тем, что приглашение для Вашей учетной записи еще настраивается в панели управления, либо из-за ограничений сетевых правил базы данных.
+              </p>
+              
+              <div className="bg-neutral-50 p-2.5 rounded-xl border border-neutral-100 text-[10px] font-mono text-left max-h-32 overflow-y-auto break-all">
+                {syncError}
+              </div>
+
+              <div className="pt-2 flex flex-col gap-2">
+                <button 
+                  onClick={() => {
+                    setLoading(true);
+                    setSyncError(null);
+                    syncUserProfile(auth.currentUser);
+                  }}
+                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                >
+                  Повторить попытку
+                </button>
+                <button 
+                  onClick={() => signOut(auth)}
+                  className="w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl text-xs font-bold transition cursor-pointer"
+                >
+                  Выйти из системы
+                </button>
+              </div>
             </div>
           )}
 
