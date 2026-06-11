@@ -1128,17 +1128,38 @@ export default function TouristView() {
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
-              className="space-y-6"
+              className="space-y-8"
             >
-              {/* Search Widget */}
-              <div className="relative">
-                <Search className="absolute left-4 top-3.5 text-neutral-400 w-5 h-5" />
+              {/* ENGAGING HERO SECTION */}
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.5 }}
+                className="relative overflow-hidden rounded-[40px] bg-neutral-900 p-8 md:p-12 text-white shadow-2xl flex flex-col items-center text-center"
+              >
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/50 via-neutral-900 to-neutral-900 z-0"></div>
+                <div className="relative z-10 space-y-4">
+                  <span className="inline-block px-4 py-1.5 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-bold uppercase tracking-widest border border-blue-500/30">
+                    TuristX AI Explorer
+                  </span>
+                  <h1 className="text-4xl md:text-6xl font-black tracking-tight">
+                    Your next <span className="text-blue-400">adventure</span> awaits.
+                  </h1>
+                  <p className="text-neutral-400 max-w-md mx-auto leading-relaxed text-sm md:text-base">
+                    Discover handpicked tours, instantly intelligent planning, and seamless booking for your unforgettable trips.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Enhanced Search Widget */}
+              <div className="relative mb-12">
+                <Search className="absolute left-5 top-4 text-neutral-400 w-5 h-5" />
                 <input 
                   type="text" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={t("searchPlaceholder")}
-                  className="w-full glass-card text-neutral-800 pl-12 pr-4 py-3 rounded-2xl focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition text-sm font-semibold placeholder-neutral-400 border border-white/40 shadow-sm"
+                  placeholder="Where to? (e.g. Samarkand, Bukhara)"
+                  className="w-full glass-card text-neutral-800 pl-14 pr-5 py-5 rounded-3xl focus:ring-4 focus:ring-blue-500/15 focus:outline-none transition text-base font-medium placeholder-neutral-400 border border-neutral-100 shadow-lg"
                 />
               </div>
 
