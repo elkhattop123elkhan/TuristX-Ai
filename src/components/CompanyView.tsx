@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { 
   Plus, Play, Check, Trash2, ShieldAlert, Award, FileText, Calendar, 
-  Map, BarChart2, DollarSign, Activity, Users, Globe, Trash, Settings 
+  Map, BarChart2, DollarSign, Activity, Users, Globe, Trash, Settings,
+  LogOut
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "../lib/i18n";
@@ -267,25 +268,36 @@ export default function CompanyView() {
       <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
 
       {/* Brand Header */}
-      <div className="flex items-center space-x-6 pb-4 mb-8 mt-12 px-8">
-        <div className="w-16 h-16 p-2 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
-          <img 
-            src={brandLogo} 
-            alt="TuristX AI Logo" 
-            className="w-full h-full object-contain"
-            referrerPolicy="no-referrer"
-          />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-8 mt-12 px-8 border-b border-gray-200/40">
+        <div className="flex items-center space-x-6">
+          <div className="w-16 h-16 p-2 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
+            <img 
+              src={brandLogo} 
+              alt="TuristX AI Logo" 
+              className="w-full h-full object-contain"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <div>
+            <h2 className="font-extrabold text-gray-950 text-2xl leading-tight">
+              {companyProfile ? companyProfile.name : "Кабинет Агентства"}
+            </h2>
+            <p className="text-sm text-gray-500 uppercase tracking-widest font-semibold font-mono">Representative Console</p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-extrabold text-gray-950 text-2xl leading-tight">
-            {companyProfile ? companyProfile.name : "Кабинет Агентства"}
-          </h2>
-          <p className="text-sm text-gray-500 uppercase tracking-widest font-semibold">Representative Console</p>
-        </div>
+
+        {/* LOGOUT BUTTON */}
+        <button 
+          onClick={() => auth.signOut()}
+          className="flex items-center justify-center space-x-2 px-6 py-3 bg-white hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-gray-800 hover:text-rose-600 rounded-2xl text-xs font-extrabold transition-all duration-300 shadow-sm hover:shadow active:scale-[0.98] cursor-pointer self-start sm:self-auto shrink-0"
+        >
+          <LogOut className="w-4 h-4 text-rose-500 shrink-0 animate-pulse" />
+          <span>{t("signOut")}</span>
+        </button>
       </div>
 
       {companyProfile?.status === "frozen" ? (
-        <div className="p-12 bg-rose-50 border border-rose-200 rounded-[40px] text-center text-rose-800 space-y-4 shadow-lg shadow-rose-200/50">
+        <div className="p-12 bg-rose-50 border border-rose-200 rounded-[40px] text-center text-rose-800 space-y-4 shadow-lg shadow-rose-200/50 mx-6">
           <ShieldAlert className="w-16 h-16 text-rose-600 mx-auto" />
           <h3 className="font-bold text-lg">Компания Заморожена!</h3>
           <p className="text-sm max-w-lg mx-auto">Ваша компания была заблокирована суперадминистратором системы TuristX AI в связи с неоплатой услуг либо нарушением кодекса. Ваши туры временно скрыты с веб-сайта для туристов.</p>
@@ -301,12 +313,12 @@ export default function CompanyView() {
                 activeTab === "profile" ? "bg-white text-gray-950 shadow-sm border border-white/50" : "hover:bg-white/50 text-gray-600"
               }`}
             >
-              <Settings className="w-5 h-5" />
+              <Settings className="w-5 h-5 animate-spin-slow" />
               <span>{t("companyProfile")}</span>
             </button>
             <button 
               onClick={() => setActiveTab("guides")}
-              className={`px-4 py-2 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
+              className={`px-4 py-2.5 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "guides" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-neutral-200/50 text-neutral-600"
               }`}
             >
@@ -315,7 +327,7 @@ export default function CompanyView() {
             </button>
             <button 
               onClick={() => setActiveTab("tours")}
-              className={`px-4 py-2 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
+              className={`px-4 py-2.5 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "tours" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-neutral-200/50 text-neutral-600"
               }`}
             >
@@ -324,7 +336,7 @@ export default function CompanyView() {
             </button>
             <button 
               onClick={() => setActiveTab("bookings")}
-              className={`px-4 py-2 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
+              className={`px-4 py-2.5 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "bookings" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-neutral-200/50 text-neutral-600"
               }`}
             >
@@ -333,12 +345,22 @@ export default function CompanyView() {
             </button>
             <button 
               onClick={() => setActiveTab("analytics")}
-              className={`px-4 py-2 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
+              className={`px-4 py-2.5 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "analytics" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-neutral-200/50 text-neutral-600"
               }`}
             >
               <BarChart2 className="w-4 h-4" />
               <span>{t("companyAnalytics")}</span>
+            </button>
+
+            {/* Sidebar Logout helper button */}
+            <hr className="border-gray-200 my-2 hidden md:block" />
+            <button 
+              onClick={() => auth.signOut()}
+              className="px-4 py-2.5 text-xs text-red-600 hover:text-red-700 hover:bg-red-50/50 rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 cursor-pointer font-bold border border-transparent hover:border-red-100"
+            >
+              <LogOut className="w-4 h-4 text-red-500 shrink-0" />
+              <span>{t("signOut")}</span>
             </button>
           </aside>
 

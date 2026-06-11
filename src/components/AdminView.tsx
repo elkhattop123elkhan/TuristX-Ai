@@ -71,7 +71,12 @@ export default function AdminView() {
   const [newMemberRole, setNewMemberRole] = useState("");
   const [newMemberBio, setNewMemberBio] = useState("");
   const [newMemberPhoto, setNewMemberPhoto] = useState("");
+  const [newMemberActiveBadge, setNewMemberActiveBadge] = useState("");
+  const [newMemberTitleSpecialty, setNewMemberTitleSpecialty] = useState("");
+  const [newMemberQuote, setNewMemberQuote] = useState("");
+  const [newMemberSpecialties, setNewMemberSpecialties] = useState("");
   const [teamSuccessMessage, setTeamSuccessMessage] = useState("");
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
 
   // Promote Admin State
   const [promoteEmail, setPromoteEmail] = useState("");
@@ -168,34 +173,77 @@ export default function AdminView() {
     }
   };
 
-  // Create Organization Team Member
+  // Create or Update Organization Team Member
   const handleCreateTeamMember = async () => {
     if (!newMemberName.trim() || !newMemberRole.trim()) return;
 
     try {
-      const memberRef = doc(collection(db, "team"));
+      const isEditing = !!editingMemberId;
+      const targetId = isEditing ? editingMemberId : doc(collection(db, "team")).id;
+      const memberRef = doc(db, "team", targetId);
       
       const payload: TeamMemberType = {
-        id: memberRef.id,
+        id: targetId,
         name: newMemberName.trim(),
         role: newMemberRole.trim(),
         bio: newMemberBio.trim() || "",
         photoUrl: newMemberPhoto.trim() || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=240&h=240",
-        createdAt: new Date().toISOString()
+        createdAt: isEditing 
+          ? (team.find(m => m.id === targetId)?.createdAt || new Date().toISOString()) 
+          : new Date().toISOString(),
+        activeBadge: newMemberActiveBadge.trim() || "Team Member",
+        titleSpecialty: newMemberTitleSpecialty.trim() || newMemberRole.trim().toUpperCase(),
+        quote: newMemberQuote.trim() || "",
+        specialties: newMemberSpecialties.trim() 
+          ? newMemberSpecialties.split(",").map(s => s.trim()).filter(Boolean) 
+          : []
       };
 
       await setDoc(memberRef, payload);
 
-      setTeamSuccessMessage(`Сотрудник ${newMemberName} зачислен в состав коллектива!`);
+      setTeamSuccessMessage(isEditing 
+        ? `Сведения о "${newMemberName}" успешно изменены!` 
+        : `Сотрудник ${newMemberName} зачислен в состав коллектива!`
+      );
+      
       setNewMemberName("");
       setNewMemberRole("");
       setNewMemberBio("");
       setNewMemberPhoto("");
+      setNewMemberActiveBadge("");
+      setNewMemberTitleSpecialty("");
+      setNewMemberQuote("");
+      setNewMemberSpecialties("");
+      setEditingMemberId(null);
 
       setTimeout(() => setTeamSuccessMessage(""), 5000);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, "team");
     }
+  };
+
+  const startEditingMember = (member: TeamMemberType) => {
+    setEditingMemberId(member.id);
+    setNewMemberName(member.name);
+    setNewMemberRole(member.role);
+    setNewMemberBio(member.bio || "");
+    setNewMemberPhoto(member.photoUrl || "");
+    setNewMemberActiveBadge(member.activeBadge || "");
+    setNewMemberTitleSpecialty(member.titleSpecialty || "");
+    setNewMemberQuote(member.quote || "");
+    setNewMemberSpecialties(member.specialties ? member.specialties.join(", ") : "");
+  };
+
+  const cancelEditingMember = () => {
+    setEditingMemberId(null);
+    setNewMemberName("");
+    setNewMemberRole("");
+    setNewMemberBio("");
+    setNewMemberPhoto("");
+    setNewMemberActiveBadge("");
+    setNewMemberTitleSpecialty("");
+    setNewMemberQuote("");
+    setNewMemberSpecialties("");
   };
 
   // Team Member Deletion
@@ -719,7 +767,7 @@ export default function AdminView() {
                         type="text" 
                         value={newMemberName}
                         onChange={(e) => setNewMemberName(e.target.value)}
-                        placeholder="Например: Кабил Юлдашев"
+                        placeholder="Например: Aliev Elxan"
                         className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
                       />
                     </div>
@@ -730,15 +778,34 @@ export default function AdminView() {
                         type="text" 
                         value={newMemberRole}
                         onChange={(e) => setNewMemberRole(e.target.value)}
-                        placeholder="Например: Главный Координатор"
+                        placeholder="Например: PRO LEAD DEVELOPER"
                         className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
                       />
                     </div>
                   </div>
 
-                  {/* Preset Roles Picker */}
-                  <div className="space-y-1.5 font-semibold">
-                    <span className="text-[9px] uppercase font-bold text-neutral-400 tracking-wider block">Быстрые пресеты ролей:</span>
+                  {/* Preset Roles Picker & Quick Creator Template */}
+                  <div className="space-y-2 font-semibold">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[9px] uppercase font-bold text-neutral-400 tracking-wider block">Быстрые пресеты ролей и шаблоны:</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewMemberName("Aliev Elxan");
+                          setNewMemberRole("PRO LEAD DEVELOPER");
+                          setNewMemberActiveBadge("Software Craftsman");
+                          setNewMemberTitleSpecialty("ASOSCHI, BOSH AI ARXITEKTORI VA DASTURCHI");
+                          setNewMemberBio("Проектирует интеллектуальные разговорные агентные системы, алгоритмы реального времени для картографии верстки, SOS шилды и высоко контрастный современный дизайн.");
+                          setNewMemberQuote("Моя цель — превратить сложный, хаотичный процесс планирования путешествия в настоящее удовольствие, в котором технологии ИИ незаметно помогают на каждом шагу без навязчивого интерфейса.");
+                          setNewMemberSpecialties("Google Gemini Flash Integration, Cloud Run Container Instances, Firestore Multi-tenant Security, Voice dialect text synthesis");
+                          setNewMemberPhoto("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=240&h=240");
+                        }}
+                        className="text-[9px] font-black px-2.5 py-1 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg hover:from-cyan-700 hover:to-blue-700 shadow-md transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                      >
+                        <SparklesIcon className="w-3 h-3" />
+                        <span>✨ Шаблон: Aliev Elxan (Восстановить меня)</span>
+                      </button>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {PRESET_ROLES.map((roleText, idx) => (
                         <button
@@ -757,13 +824,59 @@ export default function AdminView() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex flex-col space-y-1.5 font-medium">
+                      <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Звание / Тэг под аватаром</label>
+                      <input 
+                        type="text" 
+                        value={newMemberActiveBadge}
+                        onChange={(e) => setNewMemberActiveBadge(e.target.value)}
+                        placeholder="Например: Software Craftsman или Team Lead"
+                        className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div className="flex flex-col space-y-1.5 font-medium">
+                      <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Заголовок специализации (верхняя строка)</label>
+                      <input 
+                        type="text" 
+                        value={newMemberTitleSpecialty}
+                        onChange={(e) => setNewMemberTitleSpecialty(e.target.value)}
+                        placeholder="Например: ASOSCHI, BOSH AI ARXITEKTORI VA DASTURCHI"
+                        className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
+
                   <div className="flex flex-col space-y-1.5 font-medium">
-                    <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Личный слоган / Кредо</label>
-                    <input 
-                      type="text" 
+                    <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Описание деятельности (чем занимается в компании)</label>
+                    <textarea 
+                      rows={2}
                       value={newMemberBio}
                       onChange={(e) => setNewMemberBio(e.target.value)}
-                      placeholder="Например: «С душой к каждому путешественнику»"
+                      placeholder="Например: Проектирует интеллектуальные разговорные агентные системы и высоко контрастный современный дизайн."
+                      className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold resize-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-col space-y-1.5 font-medium">
+                    <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Личная цитата / Кредо (в блоке цитирования)</label>
+                    <input 
+                      type="text" 
+                      value={newMemberQuote}
+                      onChange={(e) => setNewMemberQuote(e.target.value)}
+                      placeholder="Например: «Моя цель — превратить сложный процесс в настоящее удовольствие...»"
+                      className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
+                    />
+                  </div>
+
+                  <div className="flex flex-col space-y-1.5 font-medium">
+                    <label className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Ключевая экспертиза / Навыки (через запятую)</label>
+                    <input 
+                      type="text" 
+                      value={newMemberSpecialties}
+                      onChange={(e) => setNewMemberSpecialties(e.target.value)}
+                      placeholder="Например: Google Gemini Flash Integration, Cloud Run, Full-Stack React"
                       className="bg-[#0B0D12] border border-neutral-800/60 text-white placeholder-neutral-550 rounded-xl p-3 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/25 text-xs font-semibold"
                     />
                   </div>
@@ -816,13 +929,22 @@ export default function AdminView() {
                     </div>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 flex gap-2">
+                    {editingMemberId && (
+                      <button 
+                        type="button"
+                        onClick={cancelEditingMember}
+                        className="px-4 py-3.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 rounded-xl text-xs font-extrabold transition duration-200 active:scale-98 cursor-pointer shrink-0"
+                      >
+                        Отмена
+                      </button>
+                    )}
                     <button 
                       onClick={handleCreateTeamMember}
-                      className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold transition duration-200 active:scale-98 shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold transition duration-200 active:scale-98 shadow-md flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <UserPlus className="w-4 h-4" />
-                      <span>Передать в публикацию</span>
+                      <UserPlus className="w-4 h-4 text-cyan-300 shrink-0" />
+                      <span>{editingMemberId ? "Сохранить изменения" : "Передать в публикацию"}</span>
                     </button>
                   </div>
                 </div>
@@ -837,11 +959,13 @@ export default function AdminView() {
                       <span className="text-[10px] uppercase font-black tracking-wider block">Живой предпросмотр Apple-виджета</span>
                     </div>
 
-                    {/* Highly stylized white-gray macOS/iOS Widget preview */}
-                    <div className="bg-white text-neutral-900 rounded-[24px] p-5 shadow-2xl border border-neutral-200 flex flex-col justify-between gap-4 scale-[0.98] transition duration-200">
+                    {/* Highly stylized dark card preview resembling the elite AboutView style */}
+                    <div className="bg-[#0B0D12]/90 text-white rounded-[24px] p-5 shadow-2xl border border-neutral-850 flex flex-col justify-between gap-4 scale-[0.98] transition duration-200 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+                      
                       <div className="space-y-4">
                         <div className="flex items-center space-x-3.5">
-                          <div className="w-12 h-12 rounded-full bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0 relative shadow-inner">
+                          <div className="w-12 h-12 rounded-full bg-slate-950 border border-white/10 overflow-hidden shrink-0 relative">
                             <img
                               src={newMemberPhoto || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=240&h=240"}
                               alt="Live Preview Frame"
@@ -850,22 +974,54 @@ export default function AdminView() {
                             />
                           </div>
                           <div>
-                            <h5 className="font-extrabold text-neutral-900 text-sm tracking-tight truncate max-w-[170px]">
+                            <h5 className="font-extrabold text-white text-xs tracking-tight truncate max-w-[150px]">
                               {newMemberName || "Полноценное имя"}
                             </h5>
-                            <span className="bg-neutral-100 text-neutral-700 text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded border border-neutral-200 mt-1 inline-block">
+                            <span className="text-[8px] uppercase font-bold text-neutral-300 px-1.5 py-0.5 bg-neutral-800 border border-neutral-750/50 rounded mt-1 inline-block">
                               {newMemberRole || "Отображаемая роль"}
                             </span>
                           </div>
                         </div>
-                        <p className="text-[10px] text-neutral-500 leading-relaxed font-semibold italic">
-                          {newMemberBio ? `“${newMemberBio}”` : "«Здесь отобразится персональное кредо либо девиз специалиста»"}
+
+                        {newMemberActiveBadge && (
+                          <div className="inline-flex items-center space-x-1 px-2.5 py-0.5 bg-white/5 border border-white/10 rounded-full text-[8px] text-slate-300 font-mono">
+                            <span className="w-1 h-1 bg-cyan-400 rounded-full animate-ping" />
+                            <span>{newMemberActiveBadge}</span>
+                          </div>
+                        )}
+
+                        {newMemberTitleSpecialty && (
+                          <span className="text-[8px] uppercase font-mono text-cyan-400 tracking-wider block leading-none">
+                            {newMemberTitleSpecialty}
+                          </span>
+                        )}
+
+                        <p className="text-[10px] text-slate-300 leading-relaxed font-semibold">
+                          {newMemberBio || "Анкета: описание того, чем занимается специалист в команде."}
                         </p>
+
+                        {newMemberQuote && (
+                          <div className="bg-slate-950/60 border border-white/5 p-3 rounded-xl">
+                            <p className="text-[9px] italic text-slate-400 leading-normal font-medium">
+                              &ldquo;{newMemberQuote}&rdquo;
+                            </p>
+                          </div>
+                        )}
+
+                        {newMemberSpecialties && (
+                          <div className="flex flex-wrap gap-1">
+                            {newMemberSpecialties.split(",").map((sk, idx) => (
+                              <span key={idx} className="text-[8px] text-slate-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/5">
+                                • {sk.trim()}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-neutral-100 pt-3 text-[8px] font-bold text-neutral-400 uppercase tracking-widest leading-none">
+                      <div className="flex items-center justify-between border-t border-neutral-850 pt-3 text-[8.5px] font-bold text-neutral-500 uppercase tracking-widest leading-none">
                         <span>Корпоративная анкета</span>
-                        <span className="text-blue-600">TuristX Active</span>
+                        <span className="text-cyan-400">TuristX Elite</span>
                       </div>
                     </div>
                   </div>
@@ -920,13 +1076,22 @@ export default function AdminView() {
                             {member.bio ? `"${member.bio}"` : "Слоган отсутствует"}
                           </p>
                         </div>
-                        <button
-                          onClick={() => handleDeleteTeamMember(member.id, member.name)}
-                          className="w-full py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-xl text-[10px] font-bold transition duration-200 flex items-center justify-center gap-1.5 border border-red-500/10 cursor-pointer"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          <span>Исключить</span>
-                        </button>
+                        <div className="flex gap-2 w-full">
+                          <button
+                            onClick={() => startEditingMember(member)}
+                            className="flex-1 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 hover:text-blue-300 rounded-xl text-[10px] font-bold transition duration-200 flex items-center justify-center gap-1 border border-blue-500/10 cursor-pointer"
+                          >
+                            <UserPlus className="w-3 h-3" />
+                            <span>Изменить</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteTeamMember(member.id, member.name)}
+                            className="py-1.5 px-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-xl text-[10px] font-bold transition duration-200 flex items-center justify-center border border-red-500/10 cursor-pointer shrink-0"
+                            title="Исключить"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
                       </motion.div>
                     ))}
                   </div>

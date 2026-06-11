@@ -104,88 +104,125 @@ function MainApp() {
   // Sync user profile from Firestore or Provision
   const syncUserProfile = async (currentUser: any) => {
     const pRef = doc(db, "users", currentUser.uid);
+    let snap;
     try {
-      const snap = await getDoc(pRef);
+      snap = await getDoc(pRef);
+    } catch (err: any) {
+      console.error("Error fetching UID profile: ", err);
+      setSyncError(`Ошибка при загрузке профиля по UID: ${err?.message || err}`);
+      setLoading(false);
+      return;
+    }
 
-      // Superadmin hardcoded check
-      const isSuperAdmin = currentUser.email?.toLowerCase() === "alievelkhan4@gmail.com";
+    const isSuperAdmin = currentUser.email?.toLowerCase() === "alievelkhan4@gmail.com";
 
-      if (snap.exists()) {
-        const data = snap.data() as UserProfile;
-        
-        // Force admin elevation for superadmin if they previously registered differently
-        if (isSuperAdmin && data.role !== "admin") {
+    if (snap.exists()) {
+      const data = snap.data() as UserProfile;
+      
+      // Force admin elevation for superadmin if they previously registered differently
+      if (isSuperAdmin && data.role !== "admin") {
+        try {
           await updateDoc(pRef, { role: "admin", status: "active" });
-          data.role = "admin";
-          data.status = "active";
+        } catch (err: any) {
+          console.error("Error elevating superadmin: ", err);
+          setSyncError(`Ошибка при повышении роли администратора: ${err?.message || err}`);
+          setLoading(false);
+          return;
         }
+        data.role = "admin";
+        data.status = "active";
+      }
 
-        setProfile(data);
-        setNeedsOnboarding(false);
-        setLoading(false);
-      } else {
-        // No direct profile under UID. Check if there is an early invitation template by email
-        if (currentUser.email) {
-          const emailClean = currentUser.email.toLowerCase();
-          const emailDocRef = doc(db, "users", emailClean);
-          const emailDocSnap = await getDoc(emailDocRef);
-
-          if (emailDocSnap.exists()) {
-            // Yes! Guide or representative already registered by email. Copy template to their UID!
-            const tData = emailDocSnap.data();
-            
-            const newProfilePayload: UserProfile = {
-              id: currentUser.uid,
-              firstName: tData.firstName || "",
-              lastName: tData.lastName || "",
-              role: tData.role || "tourist",
-              status: tData.status || "active",
-              phoneOrTelegram: tData.phoneOrTelegram || "",
-              companyId: tData.companyId || null,
-              createdAt: new Date()
-            };
-
-            await setDoc(doc(db, "users", currentUser.uid), newProfilePayload);
-            
-            // Delete old email-keyed template to keep database clean
-            if (emailClean !== currentUser.uid) {
-              await deleteDoc(emailDocRef);
-            }
-
-            setProfile(newProfilePayload);
-            setNeedsOnboarding(false);
-            setLoading(false);
-            return;
-          }
-        }
-
-        // Hardcode elevate superadmin account immediately if no invite exists
-        if (isSuperAdmin) {
-          const newAdminPayload: UserProfile = {
-            id: currentUser.uid,
-            firstName: "Алиев",
-            lastName: "Элхан",
-            role: "admin",
-            status: "active",
-            phoneOrTelegram: "+998901234567",
-            createdAt: new Date()
-          };
-          await setDoc(pRef, newAdminPayload);
-          setProfile(newAdminPayload);
-          setNeedsOnboarding(false);
+      setProfile(data);
+      setNeedsOnboarding(false);
+      setLoading(false);
+    } else {
+      // No direct profile under UID. Check if there is an early invitation template by email
+      if (currentUser.email) {
+        const emailClean = currentUser.email.toLowerCase();
+        const emailDocRef = doc(db, "users", emailClean);
+        let emailDocSnap;
+        try {
+          emailDocSnap = await getDoc(emailDocRef);
+        } catch (err: any) {
+          console.error("Error fetching email template: ", err);
+          setSyncError(`Ошибка при проверке приглашения по Email: ${err?.message || err}`);
           setLoading(false);
           return;
         }
 
-        // New Tourist / onboarding required
-        setOnbFirstName(currentUser.displayName?.split(" ")[0] || "");
-        setOnbLastName(currentUser.displayName?.split(" ")[1] || "");
-        setNeedsOnboarding(true);
-        setLoading(false);
+        if (emailDocSnap.exists()) {
+          // Yes! Guide or representative already registered by email. Copy template to their UID!
+          const tData = emailDocSnap.data();
+          
+          const newProfilePayload: UserProfile = {
+            id: currentUser.uid,
+            firstName: tData.firstName || "",
+            lastName: tData.lastName || "",
+            role: tData.role || "tourist",
+            status: tData.status || "active",
+            phoneOrTelegram: tData.phoneOrTelegram || "",
+            companyId: tData.companyId || null,
+            createdAt: new Date()
+          };
+
+          try {
+            await setDoc(doc(db, "users", currentUser.uid), newProfilePayload);
+          } catch (err: any) {
+            console.error("Error setting profile from template: ", err);
+            setSyncError(`Ошибка при создании профиля на основе приглашения: ${err?.message || err}`);
+            setLoading(false);
+            return;
+          }
+          
+          // Delete old email-keyed template to keep database clean
+          if (emailClean !== currentUser.uid) {
+            try {
+              await deleteDoc(emailDocRef);
+            } catch (err: any) {
+              console.error("Error deleting old template: ", err);
+              setSyncError(`Ошибка при удалении временного Email-шаблона: ${err?.message || err}`);
+              setLoading(false);
+              return;
+            }
+          }
+
+          setProfile(newProfilePayload);
+          setNeedsOnboarding(false);
+          setLoading(false);
+          return;
+        }
       }
-    } catch (err: any) {
-      console.error("Critical Profile Sync Error: ", err);
-      setSyncError(err?.message || String(err));
+
+      // Hardcode elevate superadmin account immediately if no invite exists
+      if (isSuperAdmin) {
+        const newAdminPayload: UserProfile = {
+          id: currentUser.uid,
+          firstName: "Алиев",
+          lastName: "Элхан",
+          role: "admin",
+          status: "active",
+          phoneOrTelegram: "+998901234567",
+          createdAt: new Date()
+        };
+        try {
+          await setDoc(pRef, newAdminPayload);
+        } catch (err: any) {
+          console.error("Error bootstrapping superadmin: ", err);
+          setSyncError(`Ошибка при инициализации администратора: ${err?.message || err}`);
+          setLoading(false);
+          return;
+        }
+        setProfile(newAdminPayload);
+        setNeedsOnboarding(false);
+        setLoading(false);
+        return;
+      }
+
+      // New Tourist / onboarding required
+      setOnbFirstName(currentUser.displayName?.split(" ")[0] || "");
+      setOnbLastName(currentUser.displayName?.split(" ")[1] || "");
+      setNeedsOnboarding(true);
       setLoading(false);
     }
   };

@@ -101,4 +101,8 @@ export interface TeamMemberType {
   bio?: string;
   photoUrl: string;
   createdAt: any;
+  activeBadge?: string;
+  titleSpecialty?: string;
+  quote?: string;
+  specialties?: string[];
 }

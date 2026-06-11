@@ -271,18 +271,34 @@ export default function GuideView() {
       <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-blue-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
       <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
 
-      {/* Header component */}
-      <h2 className="font-extrabold text-gray-950 text-2xl tracking-tight mb-8 mt-12 px-6 flex items-center gap-4">
-        <div className="w-14 h-14 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
-          <img 
-            src={brandLogo} 
-            alt="TuristX AI Logo" 
-            className="w-full h-full object-contain p-2"
-            referrerPolicy="no-referrer"
-          />
+      {/* Brand Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-8 mt-12 px-6 border-b border-gray-200/40">
+        <div className="flex items-center space-x-6">
+          <div className="w-14 h-14 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
+            <img 
+              src={brandLogo} 
+              alt="TuristX AI Logo" 
+              className="w-full h-full object-contain p-2"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <div>
+            <h2 className="font-extrabold text-gray-950 text-2xl leading-tight">
+              {t("guideDashboard")}
+            </h2>
+            <p className="text-xs text-gray-500 uppercase tracking-widest font-semibold font-mono">Guide Control Center</p>
+          </div>
         </div>
-        <span>{t("guideDashboard")}</span>
-      </h2>
+
+        {/* LOGOUT BUTTON */}
+        <button 
+          onClick={() => auth.signOut()}
+          className="flex items-center justify-center space-x-2 px-5 py-3 bg-white hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-gray-800 hover:text-rose-600 rounded-2xl text-xs font-extrabold transition-all duration-300 shadow-sm hover:shadow active:scale-[0.98] cursor-pointer self-start sm:self-auto shrink-0 animate-fade-in"
+        >
+          <LogOut className="w-4 h-4 text-rose-500 shrink-0 animate-pulse" />
+          <span>{t("signOut")}</span>
+        </button>
+      </div>
 
       {!showActiveRoomConsole ? (
         <div className="space-y-8 px-6">

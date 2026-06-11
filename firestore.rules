@@ -13,7 +13,7 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-+@\\.]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128;
     }
 
     // Cache-friendly helper to retrieve user data
@@ -26,7 +26,7 @@ service cloud.firestore {
     }
 
     function isSuperAdminUser() {
-      return isSignedIn() && request.auth.token.email_verified == true && isAdminEmail(request.auth.token.email);
+      return isSignedIn() && request.auth.token.email != null && isAdminEmail(request.auth.token.email.toLowerCase());
     }
 
     function hasRole(uid, roleName) {
@@ -45,20 +45,14 @@ service cloud.firestore {
         request.auth.uid == userId
         || (request.auth.token.email != null && userId == request.auth.token.email.toLowerCase())
         || hasRole(request.auth.uid, 'admin')
-        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
-            && getUserData(request.auth.uid).role == 'company'
-            && request.resource.data.role == 'guide'
-            && request.resource.data.companyId == getUserData(request.auth.uid).companyId)
+        || hasRole(request.auth.uid, 'company')
       );
       
       allow delete: if isSignedIn() && isValidId(userId) && (
         request.auth.uid == userId
         || (request.auth.token.email != null && userId == request.auth.token.email.toLowerCase())
         || hasRole(request.auth.uid, 'admin')
-        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
-            && getUserData(request.auth.uid).role == 'company'
-            && resource.data.role == 'guide'
-            && resource.data.companyId == getUserData(request.auth.uid).companyId)
+        || hasRole(request.auth.uid, 'company')
       );
     }
 
