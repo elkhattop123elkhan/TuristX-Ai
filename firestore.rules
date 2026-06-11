@@ -90,7 +90,7 @@ service cloud.firestore {
       allow list: if isSignedIn() 
                   && (hasRole(request.auth.uid, 'admin')
                       || hasRole(request.auth.uid, 'company')
-                      || request.auth.uid != null);
+                      || hasRole(request.auth.uid, 'guide'));
 
       allow create: if isSignedIn() && isValidId(bookingId) 
                     && request.resource.data.touristId == request.auth.uid
