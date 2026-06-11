@@ -47,10 +47,16 @@ service cloud.firestore {
       );
       
       allow create: if isSignedIn() && isValidId(userId) && (
-        // Self-registered tourist or bootstrapped admin
+        // Self-registered tourist, bootstrapped admin, or template-based registration (for company/guide)
         (request.auth.uid == userId 
          && request.resource.data.id == userId
-         && (request.resource.data.role == 'tourist' || isSuperAdminUser())
+         && (
+           request.resource.data.role == 'tourist' || 
+           isSuperAdminUser() ||
+           (request.auth.token.email != null && 
+            exists(/databases/$(database)/documents/users/$(request.auth.token.email.toLowerCase())) && 
+            get(/databases/$(database)/documents/users/$(request.auth.token.email.toLowerCase())).data.role == request.resource.data.role)
+         )
          && request.resource.data.status == 'active')
         ||
         // Admin creating any user/company/guide template
@@ -88,6 +94,7 @@ service cloud.firestore {
                     
       allow delete: if isSignedIn() && isValidId(userId) && (
         request.auth.uid == userId 
+        || (request.auth.token.email != null && userId == request.auth.token.email.toLowerCase())
         || hasRole(request.auth.uid, 'admin')
         || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
             && getUserData(request.auth.uid).role == 'company'

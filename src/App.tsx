@@ -83,13 +83,13 @@ function MainApp() {
       } else {
         // No direct profile under UID. Check if there is an early invitation template by email
         if (currentUser.email) {
-          const emailQuery = query(collection(db, "users"), where("email", "==", currentUser.email.toLowerCase()));
-          const emailDocs = await getDocs(emailQuery);
+          const emailClean = currentUser.email.toLowerCase();
+          const emailDocRef = doc(db, "users", emailClean);
+          const emailDocSnap = await getDoc(emailDocRef);
 
-          if (!emailDocs.empty) {
+          if (emailDocSnap.exists()) {
             // Yes! Guide or representative already registered by email. Copy template to their UID!
-            const templateDoc = emailDocs.docs[0];
-            const tData = templateDoc.data();
+            const tData = emailDocSnap.data();
             
             const newProfilePayload: UserProfile = {
               id: currentUser.uid,
@@ -105,8 +105,8 @@ function MainApp() {
             await setDoc(doc(db, "users", currentUser.uid), newProfilePayload);
             
             // Delete old email-keyed template to keep database clean
-            if (templateDoc.id !== currentUser.uid) {
-              await deleteDoc(doc(db, "users", templateDoc.id));
+            if (emailClean !== currentUser.uid) {
+              await deleteDoc(emailDocRef);
             }
 
             setProfile(newProfilePayload);
