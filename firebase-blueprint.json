@@ -119,6 +119,20 @@
         "joinedAt": { "type": "string", "format": "date-time", "description": "Timestamp of connection" }
       },
       "required": ["id", "name", "joinedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Dynamic team member created by admins to be displayed in About/Team view",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique record ID" },
+        "name": { "type": "string", "description": "Full name of the team member" },
+        "role": { "type": "string", "description": "Role representation (e.g. Lead Designer, QA Engineer)" },
+        "bio": { "type": "string", "description": "Short bio or quote" },
+        "photoUrl": { "type": "string", "description": "Direct image reference URL or placeholder" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["id", "name", "role", "photoUrl", "createdAt"]
     }
   },
   "firestore": {
@@ -153,6 +167,10 @@
     "rooms/{roomId}/participants/{participantId}": {
       "schema": "Participant",
       "description": "registered members in a live session"
+    },
+    "team/{memberId}": {
+      "schema": "TeamMember",
+      "description": "registered organization or company team members editable by super-admin"
     }
   }
 }

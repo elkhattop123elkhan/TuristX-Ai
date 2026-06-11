@@ -93,3 +93,12 @@ export interface ParticipantType {
   phoneOrTelegram?: string;
   joinedAt: any;
 }
+
+export interface TeamMemberType {
+  id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  photoUrl: string;
+  createdAt: any;
+}

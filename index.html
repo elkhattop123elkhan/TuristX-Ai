@@ -3,6 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Safe environment-hardening proxy to prevent third-party tracking, extensions, or surrounding iframe shells
+      // from throwing "Cannot read properties of undefined (reading 'miniProgram')" or similar uncaught errors.
+      (function() {
+        window.addEventListener('error', function(e) {
+          if (e && e.message && (
+            e.message.indexOf('miniProgram') !== -1 ||
+            e.message.indexOf('wx') !== -1 ||
+            e.message.indexOf('WeixinJSBridge') !== -1
+          )) {
+            e.stopImmediatePropagation();
+            if (e.preventDefault) {
+              e.preventDefault();
+            }
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(e) {
+          if (e && e.reason && e.reason.message && (
+            e.reason.message.indexOf('miniProgram') !== -1 ||
+            e.reason.message.indexOf('wx') !== -1 ||
+            e.reason.message.indexOf('WeixinJSBridge') !== -1
+          )) {
+            e.stopImmediatePropagation();
+            if (e.preventDefault) {
+              e.preventDefault();
+            }
+          }
+        }, true);
+
+        var createSafeProxy = function() {
+          var handler = {
+            get: function(target, prop) {
+              if (prop === 'then') return undefined; // Avoid broken Promise/thenable chains
+              return new Proxy(function() {}, handler);
+            },
+            apply: function() {
+              return new Proxy(function() {}, handler);
+            }
+          };
+          return new Proxy(function() {}, handler);
+        };
+        var miniProgGlobals = ['wx', 'my', 'swan', 'tt', 'qq', 'ks', 'jd', 'dd', 'lark', 'jWeixin', 'uni', 'WeixinJSBridge', 'qy'];
+        miniProgGlobals.forEach(function(key) {
+          try {
+            if (!window[key]) {
+              window[key] = createSafeProxy();
+            }
+          } catch (e) {}
+        });
+      })();
+    </script>
     <title>TuristX AI — Premium Travel Assistant</title>
   </head>
   <body>

@@ -63,7 +63,7 @@ export default function GuideView() {
         setActiveRoom(null);
         setShowActiveRoomConsole(false);
       }
-    });
+    }, (err) => handleFirestoreError(err, OperationType.LIST, "rooms"));
     return () => unsub();
   }, [user]);
 
@@ -78,14 +78,14 @@ export default function GuideView() {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as MessageType));
       setRoomMessages(list);
       setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 200);
-    });
+    }, (err) => handleFirestoreError(err, OperationType.LIST, `rooms/${activeRoom.id}/messages`));
 
     // Participants List
     const partRef = collection(db, `rooms/${activeRoom.id}/participants`);
     const unsubPart = onSnapshot(partRef, (snap) => {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as ParticipantType));
       setRoomParticipants(list);
-    });
+    }, (err) => handleFirestoreError(err, OperationType.LIST, `rooms/${activeRoom.id}/participants`));
 
     // Announcements Feed
     const newsRef = collection(db, `rooms/${activeRoom.id}/news`);
@@ -93,7 +93,7 @@ export default function GuideView() {
     const unsubNews = onSnapshot(qNews, (snap) => {
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as NewsAnnouncementType));
       setRoomNews(list);
-    });
+    }, (err) => handleFirestoreError(err, OperationType.LIST, `rooms/${activeRoom.id}/news`));
 
     return () => {
       unsubMsg();
@@ -265,15 +265,19 @@ export default function GuideView() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-neutral-50 text-neutral-900 font-sans pb-10">
+    <div className="flex flex-col min-h-screen bg-[#F5F5F7] text-gray-900 font-sans pb-10">
       
+      {/* Background Orbs */}
+      <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-blue-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
+      <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
+
       {/* Header component */}
-      <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight mb-4 flex items-center gap-2.5">
-        <div className="w-10 h-10 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-200 flex items-center justify-center overflow-hidden">
+      <h2 className="font-extrabold text-gray-950 text-2xl tracking-tight mb-8 mt-12 px-6 flex items-center gap-4">
+        <div className="w-14 h-14 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
           <img 
             src={brandLogo} 
             alt="TuristX AI Logo" 
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain p-2"
             referrerPolicy="no-referrer"
           />
         </div>
@@ -281,22 +285,22 @@ export default function GuideView() {
       </h2>
 
       {!showActiveRoomConsole ? (
-        <div className="space-y-6">
+        <div className="space-y-8 px-6">
           {/* Dashboard Guide instructions card */}
-          <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 rounded-3xl p-6 text-white shadow-lg space-y-3 relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
-            <span className="bg-blue-600 text-white px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase mb-1 inline-block">Guide Hub</span>
-            <h3 className="text-lg font-bold tracking-tight">Запустите интерактивную сессию с туристами</h3>
-            <p className="text-xs text-neutral-300 max-w-md leading-relaxed">
+          <div className="bg-gray-900 rounded-[32px] p-8 text-white shadow-xl space-y-3 relative overflow-hidden">
+            <div className="absolute top-0 right-0 -mr-6 -mt-6 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl"></div>
+            <span className="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase mb-2 inline-block">Guide Hub</span>
+            <h3 className="text-xl font-bold tracking-tight">Запустите интерактивную сессию с туристами</h3>
+            <p className="text-sm text-gray-300 max-w-md leading-relaxed">
               Вы можете за секунду сгенерировать уникальную комнату. Туристы войдут по полученному 8-значному коду, 
               смогут читать ваши новости, смотреть маршрут и точки пребывания, а также общаться в живом чате.
             </p>
           </div>
 
           {/* Creation card */}
-          <div className="bg-white border text-xs border-neutral-200 rounded-3xl p-5 shadow-sm space-y-4">
-            <h3 className="font-bold text-neutral-800 text-sm flex items-center gap-1.5 border-b pb-2">
-              <Compass className="w-5 h-5 text-blue-600" />
+          <div className="bg-white/70 backdrop-blur-3xl border border-white/50 rounded-[40px] p-8 shadow-[0_10px_30px_rgba(0,0,0,0.05)] space-y-6">
+            <h3 className="font-bold text-gray-950 text-lg flex items-center gap-2 border-b border-gray-200 pb-4">
+              <Compass className="w-6 h-6 text-blue-600" />
               {t("guideCreateRoom")}
             </h3>
 

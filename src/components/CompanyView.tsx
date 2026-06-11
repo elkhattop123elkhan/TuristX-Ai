@@ -260,11 +260,15 @@ export default function CompanyView() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-neutral-50 text-neutral-900 font-sans pb-12">
+    <div className="flex flex-col min-h-screen bg-[#F5F5F7] text-gray-900 font-sans pb-12">
       
+      {/* Background Orbs */}
+      <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-blue-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
+      <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
+
       {/* Brand Header */}
-      <div className="flex items-center space-x-2.5 pb-4 mb-4 border-b">
-        <div className="w-10 h-10 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-200 flex items-center justify-center overflow-hidden">
+      <div className="flex items-center space-x-6 pb-4 mb-8 mt-12 px-8">
+        <div className="w-16 h-16 p-2 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
           <img 
             src={brandLogo} 
             alt="TuristX AI Logo" 
@@ -273,31 +277,31 @@ export default function CompanyView() {
           />
         </div>
         <div>
-          <h2 className="font-extrabold text-neutral-900 text-lg leading-tight">
+          <h2 className="font-extrabold text-gray-950 text-2xl leading-tight">
             {companyProfile ? companyProfile.name : "Кабинет Агентства"}
           </h2>
-          <p className="text-[10px] text-neutral-500 uppercase tracking-widest font-semibold">Representative Console</p>
+          <p className="text-sm text-gray-500 uppercase tracking-widest font-semibold">Representative Console</p>
         </div>
       </div>
 
       {companyProfile?.status === "frozen" ? (
-        <div className="p-6 bg-red-50 border border-red-300 rounded-3xl text-center text-red-800 space-y-3 shadow-sm">
-          <ShieldAlert className="w-12 h-12 text-red-600 mx-auto" />
-          <h3 className="font-bold text-base">Компания Заморожена!</h3>
-          <p className="text-xs max-w-md mx-auto">Ваша компания была заблокирована суперадминистратором системы TuristX AI в связи с неоплатой услуг либо нарушением кодекса. Ваши туры временно скрыты с веб-сайта для туристов.</p>
+        <div className="p-12 bg-rose-50 border border-rose-200 rounded-[40px] text-center text-rose-800 space-y-4 shadow-lg shadow-rose-200/50">
+          <ShieldAlert className="w-16 h-16 text-rose-600 mx-auto" />
+          <h3 className="font-bold text-lg">Компания Заморожена!</h3>
+          <p className="text-sm max-w-lg mx-auto">Ваша компания была заблокирована суперадминистратором системы TuristX AI в связи с неоплатой услуг либо нарушением кодекса. Ваши туры временно скрыты с веб-сайта для туристов.</p>
         </div>
       ) : (
-        <div className="flex flex-col md:flex-row gap-6">
+        <div className="flex flex-col md:flex-row gap-8 px-6">
           
-          {/* Sidebar Tabs (Desktop side-panel) */}
-          <aside className="w-full md:w-56 shrink-0 flex flex-row md:flex-col overflow-x-auto md:overflow-visible gap-1 pb-2 md:pb-0 select-none font-semibold">
+          {/* Sidebar Tabs */}
+          <aside className="w-full md:w-64 shrink-0 flex flex-row md:flex-col overflow-x-auto md:overflow-visible gap-3 pb-4 md:pb-0 select-none font-semibold">
             <button 
               onClick={() => setActiveTab("profile")}
-              className={`px-4 py-2 text-xs rounded-xl transition text-left whitespace-nowrap flex items-center gap-2 ${
-                activeTab === "profile" ? "bg-blue-600 text-white shadow-md shadow-blue-500/10" : "hover:bg-neutral-200/50 text-neutral-600"
+              className={`px-6 py-4 text-sm rounded-2xl transition text-left whitespace-nowrap flex items-center gap-3 ${
+                activeTab === "profile" ? "bg-white text-gray-950 shadow-sm border border-white/50" : "hover:bg-white/50 text-gray-600"
               }`}
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-5 h-5" />
               <span>{t("companyProfile")}</span>
             </button>
             <button 

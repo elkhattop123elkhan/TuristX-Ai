@@ -21,8 +21,19 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(uid)).data;
     }
 
+    function isAdminEmail(email) {
+      return email == 'alievelkhan4@gmail.com';
+    }
+
+    function isSuperAdminUser() {
+      return isSignedIn() && request.auth.token.email_verified == true && isAdminEmail(request.auth.token.email);
+    }
+
     function hasRole(uid, roleName) {
-      return isSignedIn() && exists(/databases/$(database)/documents/users/$(uid)) && getUserData(uid).role == roleName;
+      return isSignedIn() && (
+        (roleName == 'admin' && isSuperAdminUser()) ||
+        (exists(/databases/$(database)/documents/users/$(uid)) && getUserData(uid).role == roleName)
+      );
     }
 
     // ---- USERS COLLECTION ----
@@ -32,14 +43,14 @@ service cloud.firestore {
       
       allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId 
                     && request.resource.data.id == userId
-                    && request.resource.data.role == 'tourist' // Ensure no local self-assignment of privilege
+                    && (request.resource.data.role == 'tourist' || isSuperAdminUser()) // Allow superadmin to bootstrap as admin
                     && request.resource.data.status == 'active'
                     && request.resource.data.keys().hasAll(['id', 'firstName', 'lastName', 'role', 'status', 'createdAt'])
                     && request.resource.data.keys().size() <= 10;
 
       allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId 
                     && request.resource.data.id == resource.data.id
-                    && request.resource.data.role == resource.data.role // Can never privilege-escalate
+                    && (request.resource.data.role == resource.data.role || isSuperAdminUser()) // Can never privilege-escalate unless superadmin
                     && request.resource.data.status == resource.data.status
                     && request.resource.data.createdAt == resource.data.createdAt;
                     
@@ -48,14 +59,15 @@ service cloud.firestore {
 
     // ---- COMPANIES COLLECTION ----
     match /companies/{companyId} {
-      allow get, list: if isSignedIn() && isValidId(companyId);
+      allow get: if isSignedIn() && isValidId(companyId);
+      allow list: if isSignedIn();
       allow create, update, delete: if isSignedIn() && isValidId(companyId) && hasRole(request.auth.uid, 'admin');
     }
 
     // ---- TOURS COLLECTION ----
     match /tours/{tourId} {
-      // General catalog: readable for everyone (even guest users) to browse tours
-      allow get, list: if true;
+      allow get: if isValidId(tourId);
+      allow list: if true;
       
       allow create: if isSignedIn() && isValidId(tourId) 
                     && (hasRole(request.auth.uid, 'admin') || hasRole(request.auth.uid, 'company'))
@@ -105,7 +117,8 @@ service cloud.firestore {
 
     // ---- ROOMS COLLECTION ----
     match /rooms/{roomId} {
-      allow get, list: if isSignedIn() && isValidId(roomId);
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn();
       
       allow create: if isSignedIn() && isValidId(roomId) 
                     && (hasRole(request.auth.uid, 'guide') || hasRole(request.auth.uid, 'admin'));
@@ -118,7 +131,8 @@ service cloud.firestore {
 
       // ---- SUB-COLLECTION: MESSAGES ----
       match /messages/{messageId} {
-        allow get, list: if isSignedIn() && isValidId(messageId);
+        allow get: if isSignedIn() && isValidId(messageId);
+        allow list: if isSignedIn();
         
         allow create: if isSignedIn() && isValidId(messageId)
                       && request.resource.data.senderId == request.auth.uid
@@ -130,7 +144,8 @@ service cloud.firestore {
 
       // ---- SUB-COLLECTION: NEWS ----
       match /news/{newsId} {
-        allow get, list: if isSignedIn() && isValidId(newsId);
+        allow get: if isSignedIn() && isValidId(newsId);
+        allow list: if isSignedIn();
         
         allow create, update, delete: if isSignedIn() && isValidId(newsId)
                                       && (get(/databases/$(database)/documents/rooms/$(roomId)).data.guideId == request.auth.uid 
@@ -139,7 +154,8 @@ service cloud.firestore {
 
       // ---- SUB-COLLECTION: PARTICIPANTS ----
       match /participants/{participantId} {
-        allow get, list: if isSignedIn() && isValidId(participantId);
+        allow get: if isSignedIn() && isValidId(participantId);
+        allow list: if isSignedIn();
         
         allow create, update: if isSignedIn() && isValidId(participantId) && request.auth.uid == participantId;
         
@@ -148,6 +164,13 @@ service cloud.firestore {
                           || get(/databases/$(database)/documents/rooms/$(roomId)).data.guideId == request.auth.uid
                           || hasRole(request.auth.uid, 'admin'));
       }
+    }
+
+    // ---- TEAM COLLECTION ----
+    match /team/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if true; // Publicly readable so visitors can view company team
+      allow create, update, delete: if isSignedIn() && isValidId(memberId) && hasRole(request.auth.uid, 'admin');
     }
   }
 }
