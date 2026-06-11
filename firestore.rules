@@ -39,64 +39,23 @@ service cloud.firestore {
     // ---- USERS COLLECTION ----
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId);
-      allow list: if isSignedIn() && (
-        hasRole(request.auth.uid, 'admin') || 
-        resource.data.id == request.auth.uid || 
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData(request.auth.uid).role == 'company' && resource.data.companyId == getUserData(request.auth.uid).companyId) || 
-        (request.auth.token.email != null && resource.data.email == request.auth.token.email.toLowerCase())
-      );
+      allow list: if isSignedIn();
       
-      allow create: if isSignedIn() && isValidId(userId) && (
-        // Self-registered tourist, bootstrapped admin, or template-based registration (for company/guide)
-        (request.auth.uid == userId 
-         && request.resource.data.id == userId
-         && (
-           request.resource.data.role == 'tourist' || 
-           isSuperAdminUser() ||
-           (request.auth.token.email != null && 
-            exists(/databases/$(database)/documents/users/$(request.auth.token.email.toLowerCase())) && 
-            get(/databases/$(database)/documents/users/$(request.auth.token.email.toLowerCase())).data.role == request.resource.data.role)
-         )
-         && request.resource.data.status == 'active')
-        ||
-        // Admin creating any user/company/guide template
-        hasRole(request.auth.uid, 'admin')
-        ||
-        // Company creating a guide template
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
-         && getUserData(request.auth.uid).role == 'company'
-         && request.resource.data.role == 'guide'
-         && request.resource.data.companyId == getUserData(request.auth.uid).companyId)
-      )
-      && request.resource.data.keys().hasAll(['id', 'firstName', 'lastName', 'role', 'status', 'createdAt'])
-      && request.resource.data.keys().size() <= 12;
-
-      allow update: if isSignedIn() && isValidId(userId) && (
-        // Self-update
-        (request.auth.uid == userId 
-         && request.resource.data.id == resource.data.id
-         && (request.resource.data.role == resource.data.role || isSuperAdminUser())
-         && request.resource.data.status == resource.data.status
-         && request.resource.data.createdAt == resource.data.createdAt)
-        ||
-        // Admin update
-        hasRole(request.auth.uid, 'admin')
-        ||
-        // Company modifying their guides
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid))
-         && getUserData(request.auth.uid).role == 'company'
-         && resource.data.role == 'guide'
-         && resource.data.companyId == getUserData(request.auth.uid).companyId
-         && request.resource.data.companyId == resource.data.companyId
-         && request.resource.data.role == 'guide'
-         && request.resource.data.createdAt == resource.data.createdAt)
-      );
-                    
-      allow delete: if isSignedIn() && isValidId(userId) && (
-        request.auth.uid == userId 
+      allow create, update: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId
         || (request.auth.token.email != null && userId == request.auth.token.email.toLowerCase())
         || hasRole(request.auth.uid, 'admin')
-        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
+            && getUserData(request.auth.uid).role == 'company'
+            && request.resource.data.role == 'guide'
+            && request.resource.data.companyId == getUserData(request.auth.uid).companyId)
+      );
+      
+      allow delete: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId
+        || (request.auth.token.email != null && userId == request.auth.token.email.toLowerCase())
+        || hasRole(request.auth.uid, 'admin')
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) 
             && getUserData(request.auth.uid).role == 'company'
             && resource.data.role == 'guide'
             && resource.data.companyId == getUserData(request.auth.uid).companyId)

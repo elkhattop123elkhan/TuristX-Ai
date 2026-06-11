@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   auth, db, handleFirestoreError, OperationType, signInWithGoogle 
 } from "./lib/firebase";
@@ -30,6 +30,49 @@ function MainApp() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState<string | null>(null);
+
+  // Email/Password auth states
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Email login/signup handler
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authEmail.trim() || !authPassword.trim()) {
+      setAuthError("Пожалуйста, заполните все поля!");
+      return;
+    }
+    setLoading(true);
+    setAuthError(null);
+    try {
+      if (isRegistering) {
+        await createUserWithEmailAndPassword(auth, authEmail.trim(), authPassword.trim());
+      } else {
+        await signInWithEmailAndPassword(auth, authEmail.trim(), authPassword.trim());
+      }
+    } catch (err: any) {
+      console.error("Authentication Error: ", err);
+      let localizedMsg = err.message;
+      if (err.code === "auth/user-not-found" || err.message?.includes("user-not-found")) {
+        localizedMsg = "Пользователь не найден. Пожалуйста, перейдите к регистрации.";
+      } else if (err.code === "auth/wrong-password" || err.message?.includes("wrong-password")) {
+        localizedMsg = "Неверный пароль. Попробуйте еще раз.";
+      } else if (err.code === "auth/email-already-in-use" || err.message?.includes("email-already-in-use")) {
+        localizedMsg = "Этот Email адрес уже зарегистрирован в системе.";
+      } else if (err.code === "auth/invalid-email" || err.message?.includes("invalid-email")) {
+        localizedMsg = "Неверный формат Email адреса.";
+      } else if (err.code === "auth/weak-password" || err.message?.includes("weak-password")) {
+        localizedMsg = "Пароль должен содержать как минимум 6 символов.";
+      } else if (err.message?.includes("configuration") || err.message?.includes("disabled")) {
+        localizedMsg = "Метод входа по Email не включен в Firebase Console. Включите его в разделе Authentication -> Sign-in method.";
+      }
+      setAuthError(localizedMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Onboarding registration form states
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -220,8 +263,8 @@ function MainApp() {
               animate={{ opacity: 1, y: 0 }} 
               className="w-full max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-neutral-100 text-center"
             >
-              <div className="mb-8">
-                <div className="w-16 h-16 bg-white border border-neutral-100 rounded-2xl inline-block shadow-lg shadow-blue-500/15 mb-4 overflow-hidden p-1 flex items-center justify-center">
+              <div className="mb-6">
+                <div className="w-16 h-16 bg-white border border-neutral-100 rounded-2xl inline-block shadow-lg shadow-blue-500/15 mb-3 overflow-hidden p-1 flex items-center justify-center">
                   <img 
                     src={brandLogo} 
                     alt="TuristX AI Logo" 
@@ -233,15 +276,85 @@ function MainApp() {
                 <p className="text-xs text-neutral-500 mt-1">{t("subtitle")}</p>
               </div>
 
+              {/* Autherrors display */}
+              {(authError || syncError) && (
+                <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-xl text-left text-xs flex items-start space-x-2 border border-red-100">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{authError || syncError}</span>
+                </div>
+              )}
+
+              {/* GOOGLE SIGN IN */}
               <button 
                 onClick={signInWithGoogle}
-                className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-3 shadow-lg hover:shadow-xl active:scale-[0.98]"
+                className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-3 shadow-md hover:shadow-lg active:scale-[0.98]"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
                   <path d="M12.24 10.285V14.4h6.887C18.2 16.61 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.82 0 3.486.7 4.757 1.843l3.18-3.18C17.7 1.258 15.114 0 12.24 0c-6.075 0-11 4.925-11 11s4.925 11 11 11c5.684 0 10.536-4.05 11.233-9.5h-11.233z" />
                 </svg>
                 <span>{t("signInGoogle")}</span>
               </button>
+
+              {/* DIVIDER */}
+              <div className="my-5 flex items-center justify-center space-x-2">
+                <div className="h-[1px] bg-neutral-200 flex-grow"></div>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-neutral-400">или по электронной почте</span>
+                <div className="h-[1px] bg-neutral-200 flex-grow"></div>
+              </div>
+
+              {/* EMAIL/PASSWORD FORM */}
+              <form onSubmit={handleEmailAuth} className="space-y-3 text-left">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold text-neutral-400">Электронная почта (Email)</label>
+                  <input 
+                    type="email" 
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="company@domain.com"
+                    className="w-full bg-neutral-50 border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold text-neutral-400">Пароль</label>
+                  <input 
+                    type="password" 
+                    required
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full bg-neutral-50 border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-blue-500 focus:bg-white focus:outline-none transition"
+                  />
+                </div>
+
+                <button 
+                  type="submit"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>{isRegistering ? "Зарегистрироваться" : "Войти"}</span>
+                </button>
+              </form>
+
+              {/* TOGGLE METHOD */}
+              <div className="mt-4 text-xs text-neutral-500">
+                {isRegistering ? "Уже есть учетная запись?" : "Нет учетной записи?"}{" "}
+                <button 
+                  onClick={() => {
+                    setIsRegistering(!isRegistering);
+                    setAuthError(null);
+                  }}
+                  className="text-blue-600 font-bold hover:underline"
+                >
+                  {isRegistering ? "Войти в систему" : "Зарегистрироваться за 2 секунды"}
+                </button>
+              </div>
+
+              {/* NOTICE BOX */}
+              <div className="mt-6 p-2.5 bg-blue-50/50 rounded-xl text-[10px] text-neutral-500 leading-normal text-left">
+                💡 <strong>Совет для гидов и агентств:</strong> Пожалуйста, регистрируйтесь с тем же Email, который администратор внёс в базу. При первом входе система автоматически активирует ваш личный кабинет.
+              </div>
             </motion.div>
           )}
 
