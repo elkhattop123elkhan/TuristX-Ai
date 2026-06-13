@@ -49,6 +49,82 @@ const DEFAULT_FALLBACK_TEAM: TeamMemberType[] = [
   }
 ];
 
+// Spatial coordinates for interactive 3D Silk Road overview on About page
+
+interface RouteNode {
+  name: string;
+  nameRu: string;
+  nameUz: string;
+  x: number;
+  y: number;
+  fact: string;
+  factUz: string;
+  factEn: string;
+}
+
+const ABOUT_NODES: RouteNode[] = [
+  {
+    name: "Nukus",
+    nameRu: "Нукус (Арал)",
+    nameUz: "Nukus",
+    x: 60,
+    y: 120,
+    fact: "Здесь расположен Музей Савицкого — сокровищница мирового авангарда в пустыне",
+    factUz: "Mashhur Savitskiy muzeyi — sahrodagi dunyo avangard san'ati xazinasi",
+    factEn: "Savitsky Art Museum: famously known as the Louvre of the desert environment"
+  },
+  {
+    name: "Khiva",
+    nameRu: "Хива",
+    nameUz: "Xiva",
+    x: 170,
+    y: 280,
+    fact: "Ичан-Кала — первый памятник всемирного наследия ЮНЕСКО в Центральной Азии",
+    factUz: "Ichan-Qal'a — O'rta Osiyodagi birinchi UNESCO ro'yxatiga kirgan ochiq osmon ostidagi muzey",
+    factEn: "Ichan-Kala fortress: the first protected world heritage monument in the region"
+  },
+  {
+    name: "Bukhara",
+    nameRu: "Бухара",
+    nameUz: "Buxoro",
+    x: 320,
+    y: 180,
+    fact: "Священная Бухара с ее медресе, торговыми куполами и древнейшей цитаделью Арк",
+    factUz: "Muqaddas ko'hna Buxoro o'zining qadimiy Ark qal'asi va gumbazlari bilan mashhur",
+    factEn: "Holy Bukhara boasts original trading domes and structural masterpieces"
+  },
+  {
+    name: "Samarkand",
+    nameRu: "Самарканд",
+    nameUz: "Samarqand",
+    x: 480,
+    y: 250,
+    fact: "Перекресток культур, столица империи Тимуридов и лазурные купола Регистана",
+    factUz: "Registon maydoni, moviy gumbazlar va Amir Temur saltanati poytaxti",
+    factEn: "Samarkand: a deep cultural crossroads featuring breathtaking tiffany-blue minarets"
+  },
+  {
+    name: "Tashkent",
+    nameRu: "Ташкент",
+    nameUz: "Toshkent",
+    x: 640,
+    y: 110,
+    fact: "Современная столица, родина ИИ-технологий и хранилище древнейшего Корана Усмана",
+    factUz: "Poytaxt megapolis, eng qadimiy muqaddas Qur'on va madaniyat maskani",
+    factEn: "The green capital city storing precious parchment artifacts since ancient days"
+  },
+  {
+    name: "Fergana",
+    nameRu: "Фергана",
+    nameUz: "Farg'ona",
+    x: 770,
+    y: 200,
+    fact: "Ферганская долина — центр шелкоткачества Маргилана и лазурной керамики Риштана",
+    factUz: "Farg'ona vodiysi — moviy koshinlar ustaxonasi va shoyi to'qish diyori",
+    factEn: "Lush valley famous for organic master silk weaving and ceramic clay legacy"
+  }
+];
+
 interface AboutViewProps {
   onClose: () => void;
   onNavigateToTab: (tab: "explore" | "bookings" | "excursion" | "ai" | "profile" | "menu") => void;
@@ -75,6 +151,32 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
 
   const [dynamicTeam, setDynamicTeam] = useState<TeamMemberType[]>([]);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  // States for the 3D-feeling Interactive travel spline in the background
+  const pathRef = React.useRef<SVGPathElement>(null);
+  const [voyagerPos, setVoyagerPos] = useState({ x: 80, y: 120 });
+  const [activeRouteNode, setActiveRouteNode] = useState<RouteNode | null>(ABOUT_NODES[2]); // Default selecting Bukhara/Samarkand
+
+  // Voyager movement simulator tracking exact spline quietly in background
+  useEffect(() => {
+    let frameId: number;
+    let progress = 0;
+    const animate = () => {
+      if (pathRef.current) {
+        try {
+          const pathLen = pathRef.current.getTotalLength();
+          const pt = pathRef.current.getPointAtLength((progress / 100) * pathLen);
+          setVoyagerPos({ x: pt.x, y: pt.y });
+        } catch (e) {
+          // Path might not be fully mounted yet
+        }
+      }
+      progress = (progress + 0.04) % 100; // Exceptionally slow and peaceful movement
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   useEffect(() => {
     const unsub = onSnapshot(collection(db, "team"), (snap) => {
@@ -561,40 +663,181 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               initial={{ perspective: 1000 }}
             >
               
-              {/* PREMIUM HERO COMPONENT */}
-              <motion.div 
-                className="relative bg-white rounded-[48px] p-12 lg:p-24 shadow-sm border border-slate-100 text-center flex flex-col items-center"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-              >
-                <span className="text-indigo-600 font-mono text-[11px] font-bold tracking-widest uppercase mb-4">
-                  {t.heroBadge}
-                </span>
-                <h2 className="text-5xl lg:text-7xl font-extrabold tracking-tighter text-slate-950 max-w-3xl leading-[1.1]">
-                  {t.heroTitle} <span className="text-indigo-600">{t.heroWithAI}</span>
-                </h2>
-                <p className="text-slate-500 mt-6 text-lg max-w-xl leading-relaxed">
-                  {t.heroSub}
-                </p>
-                <div className="mt-10 flex gap-4">
-                  <button
-                    onClick={() => { onClose(); onNavigateToTab("explore"); }}
-                    className="px-8 py-4 bg-slate-950 text-white rounded-full text-sm font-semibold hover:bg-slate-800 transition shadow-lg shadow-slate-950/20"
-                  >
-                    {t.planJourneyBtn} →
-                  </button>
+              {/* MAGICAL AMBIENT COLOR-SHIFTING HERO GATEWAY */}
+              <div id="ambient-hero-console" className="relative overflow-hidden rounded-[40px] bg-[#05070f] p-8 sm:p-20 text-center flex flex-col items-center border border-white/10 shadow-2xl min-h-[480px] justify-center">
+                
+                {/* Smooth fluid shifting background blobs */}
+                <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
+                  {/* Indigo Blob */}
+                  <motion.div
+                    animate={{
+                      x: [0, 80, -40, 0],
+                      y: [0, -60, 40, 0],
+                      scale: [1, 1.25, 0.85, 1],
+                    }}
+                    transition={{
+                      duration: 18,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-indigo-600/20 blur-[100px]"
+                  />
+                  {/* Emerald/Cyan Blob */}
+                  <motion.div
+                    animate={{
+                      x: [0, -100, 60, 0],
+                      y: [0, 80, -50, 0],
+                      scale: [1, 0.85, 1.2, 1],
+                    }}
+                    transition={{
+                      duration: 22,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="absolute -bottom-20 -right-20 w-[450px] h-[450px] rounded-full bg-emerald-500/15 blur-[120px]"
+                  />
+                  {/* Amber/Rose Blob */}
+                  <motion.div
+                    animate={{
+                      x: [-40, 60, -20, -40],
+                      y: [40, -40, 20, 40],
+                      scale: [0.9, 1.15, 0.95, 0.9],
+                    }}
+                    transition={{
+                      duration: 15,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="absolute top-1/4 left-1/3 w-80 h-80 rounded-full bg-rose-500/15 blur-[110px]"
+                  />
+                  {/* Blue Shifting Aurora Gradient Overlay */}
+                  <motion.div 
+                    animate={{
+                      opacity: [0.4, 0.7, 0.4],
+                    }}
+                    transition={{
+                      duration: 10,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.12)_0%,transparent_70%)]"
+                  />
+                  
+                  {/* Coordinates grid with low opacity */}
+                  <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:28px_28px]" />
                 </div>
-              </motion.div>
 
-              {/* PREMIUM STATS AREA */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {stats.map((st, i) => (
-                  <div key={i} className="bg-white p-8 rounded-[32px] border border-slate-100 text-center shadow-sm">
-                    <h4 className="text-4xl font-extrabold text-slate-950 tracking-tight">{st.value}</h4>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-2">{st.label}</p>
-                  </div>
-                ))}
+                {/* FOREGROUND HERO CONTENT */}
+                <div className="relative z-10 max-w-3xl mx-auto space-y-6 flex flex-col items-center">
+                  
+                  {/* Interactive Badge */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: -15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-300 backdrop-blur-md select-none"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                    <span>🌌 {localLang === "ru" ? "Умные ИИ Маршруты" : localLang === "uz" ? "Aqlli AI Yo'nalishlari" : "Smart AI Itineraries"}</span>
+                  </motion.div>
+
+                  {/* Shimmering Title */}
+                  <motion.h2 
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1 }}
+                    className="text-4xl sm:text-6xl font-black tracking-tight leading-none text-white uppercase font-sans max-w-2xl"
+                  >
+                    {localLang === "ru" ? "Новый взгляд на" : localLang === "uz" ? "Yangi nigoh" : "Redefining"}{" "}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 font-black animate-pulse">
+                      {localLang === "ru" ? "Шёлковый Путь" : localLang === "uz" ? "Ipak Yo'lini" : "The Silk Road"}
+                    </span>
+                  </motion.h2>
+
+                  {/* Description */}
+                  <motion.p 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed select-none font-medium"
+                  >
+                    {localLang === "ru" 
+                      ? "Персонализированные путешествия по Узбекистану нового поколения. Современные алгоритмы ИИ подберут для вас лучшие локации, древние памятники и тайные улочки вековых городов." 
+                      : localLang === "uz" 
+                      ? "O'zbekiston bo'ylab yangi avlod shaxsiy sayohatlari. Zamonaviy sun'iy intellekt algoritmlari siz uchun eng yaxshi maskanlar, qadimiy obidalar va maxfiy go'shalarni tanlaydi." 
+                      : "Next-generation curated travel across Uzbekistan. Advanced AI planners tailor local landmarks, ancient monuments, and secret cultural gems customized perfectly for you."}
+                  </motion.p>
+
+                  {/* Premium Action Buttons */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                    className="mt-4 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+                  >
+                    <button
+                      onClick={() => { onClose(); onNavigateToTab("explore"); }}
+                      className="px-8 py-3.5 bg-white text-neutral-950 font-black text-xs uppercase tracking-widest rounded-full hover:bg-neutral-200 transition-all duration-300 shadow-xl shadow-white/5 font-sans"
+                    >
+                      {localLang === "ru" ? "Начать планирование" : localLang === "uz" ? "Tuzishni boshlash" : "Start Planning"} →
+                    </button>
+                    
+                    <button
+                      onClick={() => { onClose(); onNavigateToTab("excursion"); }}
+                      className="px-8 py-3.5 bg-neutral-900 border border-white/10 text-white font-black text-xs uppercase tracking-widest rounded-full hover:bg-neutral-800 transition-all duration-300 font-sans"
+                    >
+                      {localLang === "ru" ? "Все экскурсии" : localLang === "uz" ? "Barcha ekskursiyalar" : "All Excursions"}
+                    </button>
+                  </motion.div>
+
+                </div>
+
+              </div>
+
+              {/* PREMIUM STATS AREA - GORGEOUS COSMIC GLASS CARDS */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 select-none">
+                {stats.map((st, i) => {
+                  const match = st.value.match(/^([0-9\.\+kK]+)\s*(.*)$/i);
+                  const number = match ? match[1] : st.value;
+                  const suffix = match ? match[2] : "";
+                  
+                  const themes = [
+                    { border: "hover:border-blue-500/40", glow: "from-blue-500/15 to-transparent", text: "text-blue-400" },
+                    { border: "hover:border-amber-500/40", glow: "from-amber-500/15 to-transparent", text: "text-amber-400" },
+                    { border: "hover:border-emerald-500/40", glow: "from-emerald-500/15 to-transparent", text: "text-emerald-400" },
+                    { border: "hover:border-indigo-500/40", glow: "from-indigo-500/15 to-transparent", text: "text-indigo-400" },
+                  ];
+                  const theme = themes[i % themes.length];
+
+                  return (
+                    <motion.div 
+                      key={i} 
+                      whileHover={{ y: -6, scale: 1.02 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                      className={`relative overflow-hidden bg-gradient-to-b from-[#0b0f19] to-[#05070e] p-6 rounded-[24px] border border-white/5 text-center transition-all ${theme.border} shadow-2xl group`}
+                    >
+                      {/* Glowing radial gradient on hover */}
+                      <div className={`absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b ${theme.glow} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`} />
+                      
+                      {/* Number value with glossy text-drop-shadow */}
+                      <span className="block text-4xl sm:text-5xl font-black text-white tracking-tight drop-shadow-[0_2px_8px_rgba(255,255,255,0.15)]">
+                        {number}
+                      </span>
+                      
+                      {/* Suffix tag (e.g. Регионов) */}
+                      {suffix && (
+                        <span className={`block text-xs font-black uppercase tracking-wider mt-1 ${theme.text}`}>
+                          {suffix}
+                        </span>
+                      )}
+                      
+                      {/* Label details */}
+                      <p className="text-[9.5px] text-slate-400 font-bold uppercase tracking-widest mt-2 border-t border-white/5 pt-2 leading-tight">
+                        {st.label}
+                      </p>
+                    </motion.div>
+                  );
+                })}
               </div>
 
 
