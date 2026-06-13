@@ -621,9 +621,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {/* Card 1: Guide */}
                   <motion.div 
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    whileHover={{ scale: 1.03, y: -5 }}                
-                    whileTap={{ scale: 0.98 }}
-                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                    whileHover={{ 
+                      scale: 1.08, 
+                      rotate: [0, -2, 2, -2, 0], 
+                      boxShadow: "0 20px 30px -10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.2)" 
+                    }}                
+                    whileTap={{ scale: 0.95 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
                   >
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-blue-900/30 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
@@ -647,9 +651,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {/* Card 2: B2B Vendors */}
                   <motion.div 
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-emerald-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                    whileHover={{ 
+                      scale: 1.08, 
+                      rotate: [0, -2, 2, -2, 0], 
+                      boxShadow: "0 20px 30px -10px rgba(16, 185, 129, 0.5), 0 0 20px rgba(16, 185, 129, 0.2)" 
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-emerald-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
                   >
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-emerald-900/30 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
@@ -673,9 +681,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {/* Card 3: AI Roadmaps */}
                   <motion.div 
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    whileHover={{ 
+                      scale: 1.08, 
+                      rotate: [0, -2, 2, -2, 0], 
+                      boxShadow: "0 20px 30px -10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.2)" 
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
                     onClick={() => setActiveSubTab("about_app")}
                   >
                     <div>
@@ -703,9 +715,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {/* Card 4: B2B QR Coupon */}
                   <motion.div 
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-purple-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    whileHover={{ 
+                      scale: 1.08, 
+                      rotate: [0, -2, 2, -2, 0], 
+                      boxShadow: "0 20px 30px -10px rgba(168, 85, 247, 0.5), 0 0 20px rgba(168, 85, 247, 0.2)" 
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-purple-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
                     onClick={() => setActiveSubTab("about_app")}
                   >
                     <div>
@@ -732,9 +748,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {/* Card 5: Cities database */}
                   <motion.div 
                     variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                    whileHover={{ scale: 1.03, y: -5 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-amber-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                    whileHover={{ 
+                      scale: 1.08, 
+                      rotate: [0, -2, 2, -2, 0], 
+                      boxShadow: "0 20px 30px -10px rgba(245, 158, 11, 0.5), 0 0 20px rgba(245, 158, 11, 0.2)" 
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-amber-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
                   >
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-amber-900/30 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">

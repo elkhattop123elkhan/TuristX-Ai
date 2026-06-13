@@ -335,14 +335,14 @@ function MainApp() {
               {/* DIVIDER */}
               <div className="my-5 flex items-center justify-center space-x-2">
                 <div className="h-[1px] bg-neutral-200 flex-grow"></div>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-neutral-400">или по электронной почте</span>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-neutral-400">{t("authByEmail") || "или по электронной почте"}</span>
                 <div className="h-[1px] bg-neutral-200 flex-grow"></div>
               </div>
 
               {/* EMAIL/PASSWORD FORM */}
               <form onSubmit={handleEmailAuth} className="space-y-3 text-left">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-neutral-400">Электронная почта (Email)</label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-400">{t("enterEmail") || "Электронная почта (Email)"}</label>
                   <input 
                     type="email" 
                     required
@@ -354,7 +354,7 @@ function MainApp() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-neutral-400">Пароль</label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-400">{t("passwordTitle") || "Пароль"}</label>
                   <input 
                     type="password" 
                     required
@@ -370,13 +370,13 @@ function MainApp() {
                   className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4"
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>{isRegistering ? "Зарегистрироваться" : "Войти"}</span>
+                  <span>{isRegistering ? (language === "ru" ? "Зарегистрироваться" : language === "uz" ? "Ro'yxatdan o'tish" : "Sign Up") : (t("loginBtn") || "Войти")}</span>
                 </button>
               </form>
 
               {/* TOGGLE METHOD */}
               <div className="mt-4 text-xs text-neutral-500">
-                {isRegistering ? "Уже есть учетная запись?" : "Нет учетной записи?"}{" "}
+                {isRegistering ? (language === "ru" ? "Уже есть учетная запись?" : language === "uz" ? "Profil bormi?" : "Already have an account?") : (language === "ru" ? "Нет учетной записи?" : language === "uz" ? "Profil yo'qmi?" : "Don't have an account?")}{" "}
                 <button 
                   onClick={() => {
                     setIsRegistering(!isRegistering);
@@ -384,13 +384,19 @@ function MainApp() {
                   }}
                   className="text-blue-600 font-bold hover:underline"
                 >
-                  {isRegistering ? "Войти в систему" : "Зарегистрироваться за 2 секунды"}
+                  {isRegistering ? (language === "ru" ? "Войти в систему" : language === "uz" ? "Tizimga kirish" : "Sign In") : (language === "ru" ? "Зарегистрироваться за 2 секунды" : language === "uz" ? "2 soniyada ro'yxatdan o'tish" : "Register in 2 seconds")}
                 </button>
               </div>
 
               {/* NOTICE BOX */}
               <div className="mt-6 p-2.5 bg-blue-50/50 rounded-xl text-[10px] text-neutral-500 leading-normal text-left">
-                💡 <strong>Совет для гидов и агентств:</strong> Пожалуйста, регистрируйтесь с тем же Email, который администратор внёс в базу. При первом входе система автоматически активирует ваш личный кабинет.
+                {language === "ru" ? (
+                  <>💡 <strong>Совет для гидов:</strong> Регистрируйтесь с тем же Email, который внесен в базу. При первом входе система его найдет.</>
+                ) : language === "uz" ? (
+                  <>💡 <strong>Gidlar uchun maslahat:</strong> Tizimdagi o'sha elektron pochta orqali ro'yxatdan o'ting. Birinchi kirishda profilingiz ulanadi.</>
+                ) : (
+                  <>💡 <strong>Tip for Guides:</strong> Please register with the email predefined in the database. First sign-in will activate your account automatically.</>
+                )}
               </div>
             </motion.div>
           )}
@@ -400,14 +406,14 @@ function MainApp() {
             <motion.div 
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
-              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[60px] p-10 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 space-y-4"
+              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[40px] p-8 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 space-y-4 font-sans text-left"
             >
-              <div className="text-center pb-2 border-b">
+              <div className="text-center pb-2 border-b select-none">
                 <div className="p-2.5 bg-blue-50 text-blue-600 rounded-full inline-block mb-1">
                   <User className="w-6 h-6" />
                 </div>
-                <h3 className="font-black text-neutral-950 text-sm leading-tight">{t("completeProfile")}</h3>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Пожалуйста, внесите регистрационные данные в базу данных.</p>
+                <h3 className="font-extrabold text-neutral-950 text-sm leading-tight">{t("completeProfile")}</h3>
+                <p className="text-[11px] text-neutral-400 mt-0.5">{language === "ru" ? "Пожалуйста, внесите регистрационные данные в базу данных." : language === "uz" ? "Iltimos, profilingiz ma'lumotlarini to'ldiring." : "Please input profile verification details into database."}</p>
               </div>
 
               <div className="space-y-3.5 text-xs text-neutral-700">
@@ -418,7 +424,7 @@ function MainApp() {
                       type="text" 
                       value={onbFirstName} 
                       onChange={(e) => setOnbFirstName(e.target.value)} 
-                      placeholder="Алиев"
+                      placeholder={language === "ru" ? "Алиев" : language === "uz" ? "Aliev" : "Aliev"}
                       className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                     />
                   </div>
@@ -428,7 +434,7 @@ function MainApp() {
                       type="text" 
                       value={onbLastName} 
                       onChange={(e) => setOnbLastName(e.target.value)}
-                      placeholder="Элхан" 
+                      placeholder={language === "ru" ? "Элхан" : language === "uz" ? "Elxon" : "Elkhan"} 
                       className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
                     />
                   </div>
@@ -471,17 +477,25 @@ function MainApp() {
 
                 {/* Onboarding automatic user registration info */}
                 <div className="p-3 bg-neutral-50 border border-neutral-150 rounded-2xl text-[11px] text-neutral-500 leading-normal flex items-start gap-2 select-none">
-                  <span className="w-1.5 h-1.5 bg-blue-600 rounded-full shrink-0 mt-1.5"></span>
-                  <span>Вы автоматически регистрируетесь как <strong>Путешественник (Tourist)</strong>. Пройдя регистрацию, вы разблокируете ИИ-составление маршрутов, бронирование экскурсий и чат-комнаты.</span>
+                  <span className="w-1.5 h-1.5 bg-blue-600 rounded-full shrink-0 mt-1.5 font-sans"></span>
+                  <span>
+                    {language === "ru" ? (
+                      <>Вы автоматически регистрируетесь как <strong>Путешественник (Tourist)</strong>. После регистрации разблокируются ИИ-маршруты, чаты и брони.</>
+                    ) : language === "uz" ? (
+                      <>Siz avtomatik ravishda <strong>Sayohat qiluvchi (Tourist)</strong> sifatida ro'yxatdan o'tasiz. Bunday hisob yordamida sayohat rejalaridan va chatdan foydalanasiz.</>
+                    ) : (
+                      <>You are registering as a <strong>Tourist</strong>, activating instant access to custom AI planners, bookings, and group chatrooms.</>
+                    )}
+                  </span>
                 </div>
 
               </div>
 
               <button 
                 onClick={handleOnboardingSubmit}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold scale-active mt-2 transition"
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold scale-active mt-2 transition"
               >
-                Завершить регистрацию
+                {t("completeOnboarding") || "Завершить регистрацию"}
               </button>
             </motion.div>
           )}

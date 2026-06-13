@@ -902,9 +902,9 @@ export default function TouristView() {
             {[
               { id: "explore", label: t("touristExplore"), icon: Compass },
               { id: "bookings", label: t("touristBookings"), icon: Calendar },
-              { id: "ai", label: "TuristX AI Chat", icon: MessageSquare },
+              { id: "ai", label: t("touristChatAI"), icon: MessageSquare },
               { id: "excursion", label: t("touristExcursion") || "Активная экскурсия", icon: MapPin },
-              { id: "profile", label: "Профиль и Настройки", icon: User },
+              { id: "profile", label: t("touristProfile") || "Профиль", icon: User },
             ].map((item) => {
               const isSelected = activeTab === item.id && !isAboutOpen;
               const Icon = item.icon;
@@ -938,7 +938,7 @@ export default function TouristView() {
               }`}
             >
               <Sparkles className={`w-4.5 h-4.5 shrink-0 ${isAboutOpen ? "text-white" : "text-emerald-500"}`} />
-              <span>О приложении & Команда</span>
+              <span>{t("brandAbout") || "О приложении & Команда"}</span>
             </button>
           </nav>
         </div>
@@ -1048,9 +1048,9 @@ export default function TouristView() {
 
       {/* Dynamic Header (Only visible on mobile screens) */}
       {activeTab === "explore" && (
-        <header className="sticky top-4 z-40 flex md:hidden items-center justify-between px-6 py-4 glass-nav rounded-2xl shadow-md border border-white/40 max-w-4xl mx-auto w-[92%] transition-all duration-300">
+        <header className="sticky top-4 z-40 flex md:hidden items-center justify-between px-5 py-3.5 bg-white/80 backdrop-blur-xl rounded-[24px] shadow-lg border border-white/60 max-w-4xl mx-auto w-[92%] transition-all duration-300">
           <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 p-0.5 bg-white/85 rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
+            <div className="w-9 h-9 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
               <img 
                 src={brandLogo} 
                 alt="TuristX AI Logo" 
@@ -1059,39 +1059,52 @@ export default function TouristView() {
               />
             </div>
             <div>
-              <h1 className="font-semibold tracking-tight text-neutral-900 text-lg">TuristX <span className="text-blue-600 font-bold">AI</span></h1>
-              <p className="text-[10px] text-neutral-500 tracking-widest uppercase font-semibold">Tourist Gateway</p>
+              <h1 className="font-extrabold tracking-tight text-neutral-900 text-sm">
+                TuristX <span className="text-blue-600 font-extrabold">AI</span>
+              </h1>
+              <p className="text-[8px] text-blue-600 tracking-widest uppercase font-black">
+                {language === "ru" ? "ИИ-ПОРТАЛ" : language === "uz" ? "AI PORTALI" : "AI PORTAL"}
+              </p>
             </div>
           </div>
 
           <div className="flex items-center space-x-3">
             {/* Notifications Triggers */}
-            <div className="relative">
+            <div className="relative font-sans">
               <button 
                 id="btn_notifications"
                 onClick={() => setShowNotificationInbox(!showNotificationInbox)}
-                className="p-2 bg-white/50 hover:bg-white/80 text-neutral-600 hover:text-neutral-900 rounded-full transition relative border border-white/60"
+                className="p-2 bg-neutral-50 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 rounded-full transition relative border border-neutral-200/50"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4.5 h-4.5" />
                 {notifications.length > 0 && (
                   <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
                 )}
               </button>
               
               {showNotificationInbox && (
-                <div className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-lg border border-neutral-200 shadow-2xl rounded-2xl p-4 z-40">
-                  <div className="flex items-center justify-between pb-2 border-b border-neutral-100 mb-2">
-                    <span className="font-semibold text-xs text-neutral-600 uppercase">{t("notifications")}</span>
-                    <button onClick={() => setNotifications([])} className="text-[10px] text-blue-600 hover:underline">Clear</button>
+                <div className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-lg border border-neutral-200/80 shadow-2xl rounded-2xl p-4 z-40 animate-fade-in text-left">
+                  <div className="flex items-center justify-between pb-2 border-b border-neutral-100 mb-2 select-none">
+                    <span className="font-black text-[10px] tracking-wide text-neutral-500 uppercase">
+                      {t("notifications") || "Уведомления"}
+                    </span>
+                    <button 
+                      onClick={() => setNotifications([])} 
+                      className="text-[10px] text-blue-600 hover:text-blue-700 font-extrabold"
+                    >
+                      {language === "ru" ? "Очистить" : language === "uz" ? "Tozalash" : "Clear"}
+                    </button>
                   </div>
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="text-center text-xs text-neutral-400 py-4">{t("noNotifications")}</p>
+                      <p className="text-center text-xs text-neutral-450 py-4 font-medium">
+                        {t("noNotifications") || "Реестр уведомлений пуст"}
+                      </p>
                     ) : (
                       notifications.map(notif => (
-                        <div key={notif.id} className="text-xs p-2 bg-neutral-50 rounded-lg border-l-4 border-blue-500">
+                        <div key={notif.id} className="text-xs p-2.5 bg-neutral-50 rounded-xl border-l-4 border-blue-500 shadow-sm">
                           <p className="text-neutral-700 font-medium">{notif.text}</p>
-                          <span className="text-[9px] text-neutral-400">{notif.time.toLocaleTimeString()}</span>
+                          <span className="text-[9px] text-neutral-400 font-mono mt-1 block">{notif.time.toLocaleTimeString()}</span>
                         </div>
                       ))
                     )}
@@ -1130,36 +1143,54 @@ export default function TouristView() {
               exit={{ opacity: 0, y: -15 }}
               className="space-y-8"
             >
-              {/* ENGAGING HERO SECTION */}
+              {/* ENGAGING HERO SECTION - LUXURY DESIGN */}
               <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
+                initial={{ scale: 0.96, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5 }}
-                className="relative overflow-hidden rounded-[40px] bg-neutral-900 p-8 md:p-12 text-white shadow-2xl flex flex-col items-center text-center"
+                transition={{ type: "spring", damping: 20, stiffness: 100 }}
+                className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-8 md:p-14 text-white shadow-2xl flex flex-col items-center text-center border border-neutral-800"
               >
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/50 via-neutral-900 to-neutral-900 z-0"></div>
-                <div className="relative z-10 space-y-4">
-                  <span className="inline-block px-4 py-1.5 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-bold uppercase tracking-widest border border-blue-500/30">
-                    TuristX AI Explorer
-                  </span>
-                  <h1 className="text-4xl md:text-6xl font-black tracking-tight">
-                    Your next <span className="text-blue-400">adventure</span> awaits.
-                  </h1>
-                  <p className="text-neutral-400 max-w-md mx-auto leading-relaxed text-sm md:text-base">
-                    Discover handpicked tours, instantly intelligent planning, and seamless booking for your unforgettable trips.
-                  </p>
+                {/* Embedded Animated Neon Glow Spots */}
+                <div className="absolute top-0 right-0 w-[240px] h-[240px] bg-blue-600/20 rounded-full blur-[80px] pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-[240px] h-[240px] bg-indigo-600/10 rounded-full blur-[80px] pointer-events-none" />
+                
+                <div className="relative z-10 space-y-5">
+                  <motion.span 
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-extrabold uppercase tracking-widest border border-blue-500/20 shadow-inner"
+                  >
+                    ✨ TuristX AI Smart Core
+                  </motion.span>
+                  <motion.h1 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="text-3xl md:text-5xl font-black tracking-tight leading-tight"
+                  >
+                    {t("heroTitle") || "Your next adventure awaits."}
+                  </motion.h1>
+                  <motion.p 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-neutral-400 max-w-xl mx-auto leading-relaxed text-xs md:text-sm"
+                  >
+                    {t("heroSubtitle") || "Discover handpicked tours, instantly intelligent planning, and seamless booking for your unforgettable trips."}
+                  </motion.p>
                 </div>
               </motion.div>
 
               {/* Enhanced Search Widget */}
               <div className="relative mb-12">
-                <Search className="absolute left-5 top-4 text-neutral-400 w-5 h-5" />
+                <Search className="absolute left-5 top-4.5 text-neutral-400 w-4.5 h-4.5" />
                 <input 
                   type="text" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Where to? (e.g. Samarkand, Bukhara)"
-                  className="w-full glass-card text-neutral-800 pl-14 pr-5 py-5 rounded-3xl focus:ring-4 focus:ring-blue-500/15 focus:outline-none transition text-base font-medium placeholder-neutral-400 border border-neutral-100 shadow-lg"
+                  placeholder={t("whereTo") || "Where to? (e.g. Samarkand, Bukhara)"}
+                  className="w-full glass-card text-neutral-800 pl-14 pr-5 py-4 rounded-2xl focus:ring-4 focus:ring-blue-500/15 focus:outline-none transition text-sm font-medium placeholder-neutral-400 border border-neutral-100 shadow-lg"
                 />
               </div>
 
@@ -1272,8 +1303,8 @@ export default function TouristView() {
               {myBookings.length === 0 ? (
                 <div className="bg-white border rounded-2xl p-12 text-center text-neutral-500">
                   <Calendar className="w-10 h-10 text-neutral-300 mx-auto mb-3" />
-                  <p className="text-sm font-semibold mb-1">У вас пока нет оформленных броней.</p>
-                  <p className="text-xs text-neutral-400">Перейдите во вкладку исследований для выбора вашего первого тура!</p>
+                  <p className="text-sm font-semibold mb-1">{t("noBookingsYet") || "У вас пока нет оформленных броней."}</p>
+                  <p className="text-xs text-neutral-400">{t("noBookingsExplore") || "Перейдите во вкладку исследований для выбора вашего первого тура!"}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1300,15 +1331,15 @@ export default function TouristView() {
                         </div>
                       </div>
 
-                      <h3 className="font-bold text-neutral-800 text-sm mb-1">{b.tourName || "Забронированный тур"}</h3>
+                      <h3 className="font-bold text-neutral-800 text-sm mb-1">{b.tourName || (language === "ru" ? "Забронированный тур" : "Booked tour")}</h3>
                       
                       <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-neutral-100">
                         <div>
-                          <p className="text-neutral-400 text-[10px] uppercase font-bold">Дата поездки</p>
+                          <p className="text-neutral-400 text-[10px] uppercase font-bold">{language === "ru" ? "Дата поездки" : language === "uz" ? "Sayohat sanasi" : "Travel Date"}</p>
                           <p className="text-neutral-700 font-medium">{b.date}</p>
                         </div>
                         <div>
-                          <p className="text-neutral-400 text-[10px] uppercase font-bold">Оплачено/Стоимость</p>
+                          <p className="text-neutral-400 text-[10px] uppercase font-bold">{language === "ru" ? "Оплачено/Стоимость" : language === "uz" ? "To'lov/Narxi" : "Paid/Price"}</p>
                           <p className="text-neutral-700 font-medium">${b.price}</p>
                         </div>
                       </div>
@@ -1321,7 +1352,7 @@ export default function TouristView() {
                             className="text-[10px] font-extrabold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 border border-rose-100 rounded-xl px-3 py-1.5 transition cursor-pointer flex items-center gap-1"
                           >
                             <Trash2 className="w-3 h-3" />
-                            <span>{language === "ru" ? "Отменить бронь" : language === "uz" ? "Bekor qilish" : "Cancel booking"}</span>
+                            <span>{t("tipLabelCancel")}</span>
                           </button>
                         ) : (
                           <button
@@ -1329,7 +1360,7 @@ export default function TouristView() {
                             className="text-[10px] font-extrabold text-neutral-500 hover:text-neutral-700 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-1.5 transition cursor-pointer flex items-center gap-1"
                           >
                             <Trash2 className="w-3 h-3 text-neutral-400" />
-                            <span>{language === "ru" ? "Удалить из истории" : language === "uz" ? "Tarixdan o'chirish" : "Delete from history"}</span>
+                            <span>{t("tipLabelHistoryDelete")}</span>
                           </button>
                         )}
                       </div>
@@ -1451,7 +1482,7 @@ export default function TouristView() {
                     <div className="flex-grow flex flex-col justify-between">
                       <div className="p-4 space-y-3 h-[300px] overflow-y-auto bg-neutral-50 flex-grow">
                         {roomMessages.length === 0 ? (
-                          <p className="text-center text-xs text-neutral-400 py-12">Чат пуст. Поприветствуйте других путешественников!</p>
+                          <p className="text-center text-xs text-neutral-400 py-12">{t("roomChatEmpty") || "Чат пуст. Поприветствуйте других путешественников!"}</p>
                         ) : (
                           roomMessages.map(msg => {
                             const isMe = msg.senderId === user?.uid;
@@ -1481,7 +1512,7 @@ export default function TouristView() {
                           value={currentMessageText}
                           onChange={(e) => setCurrentMessageText(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && handleSendRoomMessage()}
-                          placeholder="Наберите сообщение..."
+                          placeholder={t("chatInputPlaceholder") || "Наберите сообщение..."}
                           className="flex-grow bg-neutral-100 border border-neutral-200 text-neutral-800 rounded-xl px-3 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                         />
                         <button 
@@ -1498,12 +1529,12 @@ export default function TouristView() {
                   {excurTab === "map" && (
                     <div className="p-4 space-y-4 bg-white flex-grow">
                       <div className="flex items-center justify-between border-b pb-2 mb-2">
-                        <h4 className="font-bold text-xs uppercase text-neutral-500">Маршрут экскурсии (Обновляется live)</h4>
+                        <h4 className="font-bold text-xs uppercase text-neutral-500">{t("roomRouteLive") || "Маршрут экскурсии (Обновляется live)"}</h4>
                         <span className="text-[10px] text-neutral-400 font-medium">Points: {activeRoom.route.length}</span>
                       </div>
 
                       {activeRoom.route.length === 0 ? (
-                        <p className="text-center text-xs text-neutral-400 py-12">Гид пока не заполнил маршрутную карту.</p>
+                        <p className="text-center text-xs text-neutral-400 py-12">{t("roomMapEmpty") || "Гид пока не заполнил маршрутную карту."}</p>
                       ) : (
                         <div className="relative border-l-2 border-blue-500 ml-4 py-2 space-y-4">
                           {activeRoom.route.map((p, idx) => (
@@ -1545,12 +1576,12 @@ export default function TouristView() {
               }`}
             >
               {/* Premium Header with screenshot style oval indicators */}
-              <div className="bg-neutral-950 px-6 py-5 flex items-center justify-between shadow-xl shrink-0 border-b border-neutral-900">
+              <div className="bg-neutral-950 px-6 py-5 flex items-center justify-between shadow-xl shrink-0 border-b border-neutral-900 font-sans">
                 {/* Left circular history trigger */}
                 <button 
                   onClick={() => setIsHistorySidebarOpen(true)}
                   className="w-10 h-10 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-300 hover:text-white hover:bg-neutral-850 active:scale-95 transition"
-                  title="История чатов"
+                  title={t("historyChats") || "История чатов"}
                 >
                   <History className="w-4 h-4" />
                 </button>
@@ -1558,10 +1589,10 @@ export default function TouristView() {
                 {/* Central Horizontal Oval Pill (matching screenshot style) */}
                 <button 
                   onClick={() => setIsInterpreterOpen(true)}
-                  className="flex items-center space-x-2 px-6 py-2 bg-neutral-900 outline-none border border-neutral-800 hover:border-blue-500/50 hover:bg-neutral-850 text-white rounded-full transition scale-active max-w-xs shadow-md shadow-blue-500/5 cursor-pointer"
+                  className="flex items-center space-x-2 px-6 py-2 bg-neutral-900 outline-none border border-neutral-800 hover:border-blue-500/50 hover:bg-neutral-850 text-white rounded-full transition scale-active max-w-sm shadow-md shadow-blue-500/5 cursor-pointer"
                 >
                   <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
-                  <span className="font-bold text-xs tracking-wide uppercase text-neutral-200">Синхронный переводчик</span>
+                  <span className="font-bold text-xs tracking-wide uppercase text-neutral-200">{t("translatorTitle") || "Синхронный переводчик"}</span>
                 </button>
 
                 {/* Right utility info tab */}
@@ -1573,29 +1604,29 @@ export default function TouristView() {
               {/* Warning Banner about reaches 15 limit */}
               {chatThreads.length >= 15 && (
                 <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-2 text-center text-[10px] md:text-xs font-bold text-amber-700 tracking-wide shrink-0">
-                  ⚠️ Вы достигли лимита в 15 диалогов. Чтобы начать новый диалог, удалите старые чаты в Истории.
+                  {t("reachedChatLimit") || "⚠️ Вы достигли лимита в 15 диалогов. Чтобы начать новый диалог, удалите старые чаты в Истории."}
                 </div>
               )}
  
               {/* Suggestions Chips Panel (Emoji-free) */}
               <div className="px-6 py-3 border-b border-neutral-100 bg-white/60 flex space-x-2.5 overflow-x-auto text-[10px] md:text-xs font-semibold text-neutral-500 shrink-0 select-none no-scrollbar">
                 <button 
-                  onClick={() => handleSuggestionClick("Посоветуй премиальный 2-дневный тур по Самарканду")}
+                  onClick={() => handleSuggestionClick(language === "ru" ? "Посоветуй премиальный 2-дневный тур по Самарканду" : language === "uz" ? "Menga Samarqand bo'ylab 2 kunlik ajoyib sayohat tavsiya qil" : "Suggest a premium 2-day tour of Samarkand")}
                   className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  Тур по Самарканду
+                  {language === "ru" ? "Тур по Самарканду" : language === "uz" ? "Samarqand sayohati" : "Samarkand Tour"}
                 </button>
                 <button 
-                  onClick={() => handleSuggestionClick("Расскажи историю площади Регистан")}
+                  onClick={() => handleSuggestionClick(language === "ru" ? "Расскажи историю площади Регистан" : language === "uz" ? "Registon maydoni tarixi haqida gapirib ber" : "Tell me the history of Registan Square")}
                   className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  Лекция Регистан
+                  {language === "ru" ? "Лекция Регистан" : language === "uz" ? "Registon tarixi" : "Registan History"}
                 </button>
                 <button 
-                  onClick={() => handleSuggestionClick("Где лучше поесть плов в Ташкенте?")}
+                  onClick={() => handleSuggestionClick(language === "ru" ? "Где лучше поесть плов в Ташкенте?" : language === "uz" ? "Toshkentda qayerda eng shirin palovni yesa bo'ladi?" : "Where is the best place to eat plov in Tashkent?")}
                   className="px-4 py-2 bg-white border border-neutral-200/80 text-neutral-700 rounded-full hover:bg-neutral-50 hover:border-neutral-300 transition whitespace-nowrap shadow-sm"
                 >
-                  Центр плова
+                  {language === "ru" ? "Центр плова" : language === "uz" ? "Osh markazi" : "Plov Center"}
                 </button>
               </div>
  
