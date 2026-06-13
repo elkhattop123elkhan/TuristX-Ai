@@ -39,3 +39,142 @@ body {
   animation: spin 8s linear infinite;
 }
 
+/* ==========================================
+   PREMIUM NIGHT MODE: tourist-portal-dark
+   ========================================== */
+.tourist-portal-dark {
+  background-color: #090a0f !important;
+  color: #f1f5f9 !important;
+}
+
+.tourist-portal-dark .bg-white {
+  background-color: #0e111a !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tourist-portal-dark .glass-card {
+  background-color: rgba(13, 16, 26, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.tourist-portal-dark h1,
+.tourist-portal-dark h2,
+.tourist-portal-dark h3,
+.tourist-portal-dark h4,
+.tourist-portal-dark h5,
+.tourist-portal-dark h6,
+.tourist-portal-dark .text-neutral-900,
+.tourist-portal-dark .text-neutral-950,
+.tourist-portal-dark .text-neutral-800,
+.tourist-portal-dark .text-neutral-700,
+.tourist-portal-dark .text-gray-900 {
+  color: #f8fafc !important;
+}
+
+.tourist-portal-dark p,
+.tourist-portal-dark span:not(.text-blue-600):not(.text-indigo-650):not(.text-emerald-600):not(.text-rose-600):not(.text-amber-600),
+.tourist-portal-dark div:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-rose-500):not(.bg-emerald-500):not(.bg-amber-500) {
+  /* soft legible grey for paragraph contents in dark mode */
+}
+
+.tourist-portal-dark .text-neutral-600,
+.tourist-portal-dark .text-neutral-500,
+.tourist-portal-dark .text-neutral-400,
+.tourist-portal-dark .text-gray-650 {
+  color: #94a3b8 !important; /* text-slate-400 */
+}
+
+.tourist-portal-dark .border-neutral-100,
+.tourist-portal-dark .border-neutral-150,
+.tourist-portal-dark .border-neutral-200,
+.tourist-portal-dark .border-neutral-250,
+.tourist-portal-dark .border-gray-100,
+.tourist-portal-dark .border-neutral-150\/50,
+.tourist-portal-dark .border-white\/45,
+.tourist-portal-dark .border-white\/50,
+.tourist-portal-dark .border-white\/60 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tourist-portal-dark .bg-neutral-50,
+.tourist-portal-dark .bg-neutral-100 {
+  background-color: #141822 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tourist-portal-dark aside {
+  background-color: #0d0f17 !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tourist-portal-dark aside .text-neutral-500 {
+  color: #94a3b8 !important;
+}
+
+.tourist-portal-dark aside .hover\:bg-neutral-50:hover,
+.tourist-portal-dark aside .hover\:bg-neutral-100:hover,
+.tourist-portal-dark aside .hover\:bg-neutral-50:hover * {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+}
+
+.tourist-portal-dark input,
+.tourist-portal-dark select,
+.tourist-portal-dark textarea {
+  background-color: #111420 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.tourist-portal-dark select option {
+  background-color: #111420 !important;
+  color: #ffffff !important;
+}
+
+.tourist-portal-dark header {
+  background-color: rgba(13, 16, 26, 0.8) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tourist-portal-dark .bg-neutral-950,
+.tourist-portal-dark .bg-black {
+  background-color: #1c202e !important;
+  color: #ffffff !important;
+}
+
+.tourist-portal-dark .bg-white\/60 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.tourist-portal-dark .hover\:bg-neutral-50:hover,
+.tourist-portal-dark .hover\:bg-neutral-100:hover,
+.tourist-portal-dark .hover\:bg-neutral-200:hover,
+.tourist-portal-dark .hover\:bg-neutral-300:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.tourist-portal-dark .hover\:bg-neutral-850:hover,
+.tourist-portal-dark .hover\:bg-neutral-900:hover,
+.tourist-portal-dark .hover\:bg-neutral-950:hover {
+  background-color: #23273a !important;
+}
+
+.tourist-portal-dark button {
+  color: inherit;
+}
+
+.tourist-portal-dark button.bg-neutral-950 {
+  background-color: #1a56db !important;
+  color: white !important;
+}
+
+.tourist-portal-dark button.bg-neutral-950:hover {
+  background-color: #2563eb !important;
+}
+
+.tourist-portal-dark .text-blue-600 {
+  color: #60a5fa !important;
+}
+
+

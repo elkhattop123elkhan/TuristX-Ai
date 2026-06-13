@@ -848,11 +848,11 @@ export default function TouristView() {
   }
 
   return (
-    <div className={`flex flex-col min-h-screen text-gray-900 font-sans pb-28 md:pb-6 bg-[#F5F5F7] ${activeTab === "ai" ? "" : "md:pl-64"}`}>
+    <div className={`flex flex-col min-h-screen text-neutral-100 font-sans pb-28 md:pb-6 bg-[#090a0f] tourist-portal-dark ${activeTab === "ai" ? "" : "md:pl-64"}`}>
       
       {/* Dynamic Background */}
-      <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-blue-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
-      <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-100 rounded-full blur-[160px] opacity-60 pointer-events-none -z-10" />
+      <div className="fixed top-0 right-0 w-[800px] h-[800px] bg-blue-950/25 rounded-full blur-[160px] opacity-70 pointer-events-none -z-10" />
+      <div className="fixed bottom-0 left-0 w-[800px] h-[800px] bg-purple-950/25 rounded-full blur-[160px] opacity-70 pointer-events-none -z-10" />
       {/* Persistent Sidebar - toggled by isDesktopAiSidebarOpen when in AI view */}
       <aside className={`fixed inset-y-0 left-0 w-64 bg-white border-r border-neutral-100 z-50 select-none flex flex-col justify-between p-6 shadow-sm transition-transform duration-300 ease-in-out hidden md:flex ${
         activeTab === "ai" 

@@ -11,6 +11,8 @@ export interface UserProfile {
   status: "active" | "frozen";
   companyId?: string; // If guide, references the companyId
   createdAt: any; // Firestore Timestamp or date string
+  username?: string; // App login/username
+  email?: string; // User email
 }
 
 export interface CompanyType {

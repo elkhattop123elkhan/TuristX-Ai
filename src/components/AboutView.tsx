@@ -599,7 +599,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
         </div>
 
         {/* Dynamic Navigation Pills */}
-        <nav className="flex items-center bg-white/5 p-1 rounded-2xl text-xs font-semibold text-slate-400">
+        <nav className="flex flex-wrap items-center bg-white/5 p-1 rounded-2xl text-[10.5px] font-bold tracking-wider uppercase font-mono text-slate-400">
           {([
             { id: "main", label: t.mainTab },
             { id: "about_us", label: t.aboutUsTab },
@@ -613,7 +613,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 key={tab.id}
                 onClick={() => setActiveSubTab(tab.id)}
                 className={`px-4 py-2 rounded-xl transition-all duration-300 relative whitespace-nowrap ${
-                  isSelected ? "text-white font-bold" : "hover:text-white hover:bg-white/5"
+                  isSelected ? "text-white font-extrabold" : "hover:text-white hover:bg-white/5"
                 }`}
               >
                 {isSelected && (
@@ -1240,7 +1240,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               <div className="bg-[#051124]/70 border border-blue-500/15 p-8 sm:p-12 rounded-[40px] space-y-4 shadow-3xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />
                 <span className="text-[10px] uppercase font-mono font-black text-blue-400 tracking-widest px-3 py-1 bg-blue-900/40 border border-blue-500/30 rounded-full">B2B VENDORS & LOCAL PARTNERSHIPS</span>
-                <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight max-w-2xl font-mono uppercase">
+                <h3 className="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 tracking-tight leading-tight max-w-2xl font-sans uppercase">
                   {localLang === "ru" ? "Прозрачная B2B Экосистема Поставщиков" : localLang === "uz" ? "Shaffof B2B hamkorlik ekotizimi" : "Transparent B2B Vendor Ecosystem"}
                 </h3>
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-semibold max-w-3xl">
@@ -1258,7 +1258,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <div className="absolute top-0 right-0 p-3 text-[10px] font-mono text-emerald-400 border border-emerald-500/20 bg-emerald-950/50 rounded-lg">Interactive Portal</div>
                 
                 <div className="space-y-2">
-                  <h4 className="text-xl font-bold text-white font-mono uppercase">
+                  <h4 className="text-xl font-black text-white font-sans uppercase tracking-tight">
                     {localLang === "ru" ? "Эксклюзивный Сервисный Тьер Путешественника" : localLang === "uz" ? "Eksklyuziv sayohatchi imtiyozlari darajasi" : "Exclusive Traveler Service Loyalty Tier"}
                   </h4>
                   <p className="text-xs text-slate-400 leading-relaxed font-semibold">
@@ -1371,7 +1371,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   <span className="text-[10px] uppercase font-mono tracking-widest text-[#9A9A9A]">
                     {localLang === "ru" ? "Информационный Центр" : localLang === "uz" ? "Ma'lumot markazi" : "Knowledge Center"}
                   </span>
-                  <h4 className="text-2xl font-black text-white tracking-tight font-mono uppercase">
+                  <h4 className="text-2xl font-black text-white tracking-tight font-sans uppercase">
                     {localLang === "ru" ? "Барометр Знаний платформы" : localLang === "uz" ? "Platforma bilimlar ombori" : "Ecosystem FAQ & Knowledge Hub"}
                   </h4>
                 </div>
@@ -1454,7 +1454,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               
               <div className="text-center space-y-2 max-w-2xl mx-auto">
                 <span className="text-[10px] uppercase font-mono text-blue-400 tracking-widest px-3 py-1 bg-blue-900/30 border border-blue-500/20 rounded-full">INTELLIGENT EXPLORATION LAYER</span>
-                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">
+                <h3 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 tracking-tight font-sans uppercase">
                   {localLang === "ru" ? "Интерактивные ИИ-Фишки" : localLang === "uz" ? "Interaktiv Sun'iy Intellekt" : "Interactive AI Features"}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-400 font-semibold">
@@ -1472,7 +1472,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                       <span className="text-[9px] uppercase font-mono text-cyan-400 bg-cyan-950/50 border border-cyan-500/20 px-2.5 py-1 rounded">Module 03</span>
                       <span className="text-[9px] text-emerald-400 font-mono font-bold">Gemini-Pro Engine</span>
                     </div>
-                    <h4 className="text-lg font-bold text-white font-mono uppercase mt-4">
+                    <h4 className="text-lg font-black text-white font-sans uppercase tracking-tight mt-4">
                       {localLang === "ru" ? "ИИ-Компилятор Маршрутов" : localLang === "uz" ? "AI Marshrut Tuzuvchi" : "AI Itinerary Compiler"}
                     </h4>
                     <p className="text-xs text-slate-300 mt-2 leading-relaxed">
@@ -1564,7 +1564,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                       <span className="text-[9px] uppercase font-mono text-purple-400 bg-purple-950/50 border border-purple-500/20 px-2.5 py-1 rounded">Module 04</span>
                       <span className="text-[9px] text-amber-400 font-mono font-bold">On-Site QR Ready</span>
                     </div>
-                    <h4 className="text-lg font-bold text-white font-mono uppercase mt-4">
+                    <h4 className="text-lg font-black text-white font-sans uppercase tracking-tight mt-4">
                       {localLang === "ru" ? "B2B Чеки & Скидочный Пропуск" : localLang === "uz" ? "B2B Chegirma vaucheri" : "B2B Coupon & Pass Issuer"}
                     </h4>
                     <p className="text-xs text-slate-300 mt-2 leading-relaxed">
@@ -1681,7 +1681,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               {/* LIVE REGIONS DRESSCODE DIRECTORY WARNINGS */}
               <div className="bg-[#051124]/40 border border-blue-500/10 p-8 rounded-3xl space-y-4">
                 <div className="space-y-1">
-                  <h4 className="text-lg font-bold text-white font-mono uppercase">5. ALL PLACES & ВАЖНЫЕ КУЛЬТУРНЫЕ ПРАВИЛА</h4>
+                  <h4 className="text-lg font-black text-white font-sans uppercase tracking-tight">5. ALL PLACES & ВАЖНЫЕ КУЛЬТУРНЫЕ ПРАВИЛА</h4>
                   <p className="text-xs text-slate-400">Нажмите на любой регион в интерактивной базе данных ниже, чтобы отобразить важные культурные требования к дресс-коду (mosque cover head):</p>
                 </div>
 
@@ -1754,7 +1754,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <span className="text-[10px] uppercase font-mono text-emerald-400 tracking-widest px-3 py-1 bg-emerald-950/50 border border-emerald-500/25 rounded-full">
                   {localLang === "ru" ? "ЦИФРОВАЯ СЕКЬЮРИТИ & АНТИ-ФРОД" : localLang === "uz" ? "RAQAMLI MAXFIYLIK & FIRIBGARLIKDAN HIMOYA" : "DIGITAL SECURITY & ANTI-FRAUD"}
                 </span>
-                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">
+                <h3 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-emerald-400 tracking-tight font-sans uppercase">
                   {localLang === "ru" ? "Безопасность Данных & Обход Мошенничества" : localLang === "uz" ? "Ma'lumotlar xavfsizligi va Firibgarlikdan Himoyalanish" : "Data Safety & Scam Avoidance"}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-400 font-semibold">
@@ -1771,7 +1771,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <div className="absolute top-0 right-0 p-3 text-[9px] font-mono text-emerald-400 border border-emerald-500/20 bg-[#051610] rounded-lg">AI ANTI-FRAUD SHIELD</div>
                 
                 <div className="max-w-2xl space-y-3">
-                  <h4 className="text-xl font-bold text-white font-mono uppercase">
+                  <h4 className="text-xl font-black text-white font-sans uppercase tracking-tight">
                     {localLang === "ru" ? "ИИ-Анализатор Обхода Мошенников" : localLang === "uz" ? "Firibgarlikni chetlab o'tish AI-Simulyatori" : "AI Scam Mitigation Analyzer"}
                   </h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
@@ -1989,7 +1989,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <span className="text-[10px] uppercase font-mono text-cyan-400 tracking-widest px-3 py-0.5 bg-cyan-950/50 border border-cyan-500/20 rounded-full">
                   {localLang === "ru" ? "НАШИ ПРОФИЛИ & НАВЫКИ" : localLang === "uz" ? "HAMKOR BIOGRAFIYALAR" : "TEAM CREDENTIALS"}
                 </span>
-                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">
+                <h3 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 tracking-tight font-sans uppercase">
                   {localLang === "ru" ? "Наша Команда" : localLang === "uz" ? "Bizning Jamoamiz" : "Our Team"}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-400 font-semibold">
