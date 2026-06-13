@@ -1353,7 +1353,7 @@ export default function TouristView() {
                 onClick={() => setActiveTab("menu")} 
                 className="flex items-center space-x-1.5 text-xs text-neutral-600 hover:text-neutral-900 bg-white/60 border border-white/50 backdrop-blur px-3.5 py-2 rounded-xl transition scale-active shadow-sm font-bold"
               >
-                ← Вернуться в Меню
+                ← {t("cancel")}
               </button>
 
               {!activeRoom ? (
@@ -1674,12 +1674,12 @@ export default function TouristView() {
                 onClick={() => setActiveTab("menu")} 
                 className="flex items-center space-x-1.5 text-xs text-neutral-600 hover:text-neutral-900 bg-white/60 border border-white/50 backdrop-blur px-3.5 py-2 rounded-xl transition scale-active shadow-sm font-bold"
               >
-                ← Вернуться в Меню
+                ← {t("cancel")}
               </button>
 
               <h2 className="font-extrabold text-neutral-900 text-xl tracking-tight flex items-center gap-2">
                 <User className="w-5 h-5 text-blue-600" />
-                Настройки личного профиля
+                {t("companyProfile")}
               </h2>
 
               <div className="bg-white border rounded-3xl p-6 shadow-sm space-y-4">
@@ -1696,7 +1696,7 @@ export default function TouristView() {
                 {profileSaved && (
                   <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-700 flex items-center space-x-2">
                     <UserCheck className="w-4 h-4" />
-                    <span>Профиль успешно сохранен в базе данных!</span>
+                    <span>{t("profileUpdatedSuccessful")}</span>
                   </div>
                 )}
 

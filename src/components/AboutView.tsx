@@ -449,39 +449,42 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
   ];
 
   return (
-    <div id="about-fullscreen" className="bg-[#030712] min-h-screen text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-blue-600/35 selection:text-white">
+    <motion.div 
+      id="about-fullscreen" 
+      className="fixed inset-0 z-[100] bg-[#05060b] text-white flex flex-col font-sans overflow-x-hidden selection:bg-blue-600/35 selection:text-white"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.05 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+    >
       
       {/* GLOWING DYNAMIC BACKGROUND ACCENTS */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-[800px] right-1/4 w-[400px] h-[400px] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-40 left-10 w-[300px] h-[300px] bg-purple-600/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-100/40 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-100/40 rounded-full blur-[160px] pointer-events-none" />
 
       {/* 1. PROFESSIONAL LUXURIOUS SYSTEM NAV BAR */}
-      <header className="sticky top-0 z-50 bg-[#030712]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-8 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-4 shadow-2xl">
+      <header className="sticky top-0 z-50 bg-[#05060b]/80 backdrop-blur-xl border-b border-white/10 px-6 sm:px-10 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
         
         {/* Brand section */}
         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveSubTab("main")}>
-          <div className="relative w-9 h-9 rounded-xl bg-slate-900 border border-white/10 flex items-center justify-center p-1 overflow-hidden shrink-0 shadow-lg">
+          <div className="relative w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
             <img 
               src={brandLogo} 
               alt="TouristX AI Logo" 
-              className="w-full h-full object-contain"
+              className="w-7 h-7 object-contain"
               referrerPolicy="no-referrer"
             />
           </div>
           <div>
             <h1 className="font-extrabold text-base tracking-tight text-white leading-none flex items-center gap-1.5 font-mono">
               {t.brand}
-              <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 border border-white/10 rounded">
-                {t.proBadge}
-              </span>
             </h1>
-            <p className="text-[9px] text-slate-400 font-bold tracking-wider mt-1 uppercase font-mono">{t.slogan}</p>
+            <p className="text-[10px] text-blue-400 font-bold tracking-wider mt-0.5 uppercase font-mono">{t.proBadge}</p>
           </div>
         </div>
 
-        {/* Dynamic Navigation Pills with Dark Neon aesthetic */}
-        <nav className="flex flex-wrap items-center bg-white/5 border border-white/10 p-1 rounded-2xl text-xs font-bold text-slate-400 shadow-2xl overflow-x-auto max-w-full">
+        {/* Dynamic Navigation Pills */}
+        <nav className="flex items-center bg-white/5 p-1 rounded-2xl text-xs font-semibold text-slate-400">
           {([
             { id: "main", label: t.mainTab },
             { id: "about_us", label: t.aboutUsTab },
@@ -494,14 +497,14 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               <button
                 key={tab.id}
                 onClick={() => setActiveSubTab(tab.id)}
-                className={`px-3 sm:px-4 py-2 rounded-xl transition-all duration-300 relative whitespace-nowrap ${
-                  isSelected ? "text-white font-extrabold" : "hover:text-slate-200"
+                className={`px-4 py-2 rounded-xl transition-all duration-300 relative whitespace-nowrap ${
+                  isSelected ? "text-white font-bold" : "hover:text-white hover:bg-white/5"
                 }`}
               >
                 {isSelected && (
                   <motion.div
-                    layoutId="dark_nav_bubble"
-                    className="absolute inset-0 bg-blue-600 rounded-xl shadow-[0_0_15px_rgba(37,99,235,0.4)]"
+                    layoutId="light_nav_bubble"
+                    className="absolute inset-0 bg-blue-600 rounded-xl"
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
@@ -546,9 +549,9 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       </header>
 
       {/* 2. MAIN BODY WRAPPER */}
-      <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-8 relative">
-
-        <AnimatePresence mode="wait">
+      <div className="flex-1 overflow-y-auto relative">
+        <main className="px-4 sm:px-8 py-8">
+          <AnimatePresence mode="wait">
           
           {/* TAB 1: MAIN HERO AND 12-MODULE BENTO GRID DIAGRAM */}
           {activeSubTab === "main" && (
@@ -558,130 +561,42 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               initial={{ perspective: 1000 }}
             >
               
-              {/* IMMERSIVE MONUMENTAL HERO COMPONENT MATCHING SCREENSHOT */}
+              {/* PREMIUM HERO COMPONENT */}
               <motion.div 
-                className="bg-[#050C1E]/60 border border-blue-500/10 rounded-[40px] p-6 lg:p-14 shadow-2xl relative overflow-hidden text-center flex flex-col items-center"
-                initial={{ opacity: 0, rotateX: 30, y: 50 }}
-                animate={{ opacity: 1, rotateX: 0, y: 0 }}
-                transition={{ duration: 0.8, type: "spring" }}
+                className="relative bg-white rounded-[48px] p-12 lg:p-24 shadow-sm border border-slate-100 text-center flex flex-col items-center"
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
               >
-                {/* 3D Particle Background Simulation */}
-                <motion.div className="absolute inset-0 z-0">
-                  {[...Array(20)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className="absolute bg-blue-500/20 rounded-full"
-                      initial={{ 
-                        x: Math.random() * 1000 - 500, 
-                        y: Math.random() * 1000 - 500,
-                        opacity: 0,
-                        scale: 0
-                      }}
-                      animate={{ 
-                        x: Math.random() * 800 - 400, 
-                        y: Math.random() * 800 - 400,
-                        opacity: [0, 0.5, 0],
-                        scale: Math.random() * 2 + 0.5
-                      }}
-                      transition={{ 
-                        duration: Math.random() * 5 + 5, 
-                        repeat: Infinity,
-                        repeatType: "reverse"
-                      }}
-                      style={{ 
-                        width: Math.random() * 10 + 5, 
-                        height: Math.random() * 10 + 5 
-                      }}
-                    />
-                  ))}
-                </motion.div>
-
-                {/* Simulated Floating Blue Pill */}
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="inline-flex items-center space-x-2 bg-blue-950/80 border border-blue-500/30 text-blue-400 text-xs font-bold px-4 py-2 rounded-full mb-6 shadow-[0_0_15px_rgba(59,130,246,0.15)] backdrop-blur-md relative z-10"
-                >
-                  <Zap className="w-3.5 h-3.5 text-blue-400 fill-blue-400 animate-pulse" />
-                  <span className="font-mono uppercase tracking-wider">{t.heroBadge}</span>
-                </motion.div>
-                
-                {/* Gigantic Title from Screenshot */}
-                <h2 className="text-4xl sm:text-6xl lg:text-7.5xl font-black tracking-tight text-white leading-tight max-w-4xl relative z-10 selection:bg-cyan-500/20">
-                  {t.heroTitle} <br className="hidden sm:inline" />
-                  <motion.span 
-                    className="bg-gradient-to-r from-blue-400 via-cyan-300 to-yellow-400 bg-clip-text text-transparent drop-shadow-lg"
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    {t.heroWithAI}
-                  </motion.span>
+                <span className="text-indigo-600 font-mono text-[11px] font-bold tracking-widest uppercase mb-4">
+                  {t.heroBadge}
+                </span>
+                <h2 className="text-5xl lg:text-7xl font-extrabold tracking-tighter text-slate-950 max-w-3xl leading-[1.1]">
+                  {t.heroTitle} <span className="text-indigo-600">{t.heroWithAI}</span>
                 </h2>
-                
-                {/* Description block */}
-                <p className="text-slate-400 text-sm sm:text-base lg:text-lg max-w-3xl leading-relaxed mt-6 font-medium relative z-10">
+                <p className="text-slate-500 mt-6 text-lg max-w-xl leading-relaxed">
                   {t.heroSub}
                 </p>
-
-                {/* Simulated Interactive Search Input... */}
-
-                {/* Simulated Interactive Search Input from Screenshot with dynamic focus indicator */}
-                <div className="w-full max-w-2xl mt-8 p-1.5 bg-slate-900/90 border border-white/10 rounded-2xl flex items-center shadow-3xl hover:border-blue-500/45 transition duration-300">
-                  <div className="flex items-center space-x-2 px-3 text-slate-400 shrink-0">
-                    <MapPin className="w-4 h-4 text-blue-400 animate-bounce" />
-                  </div>
-                  <input 
-                    type="text" 
-                    readOnly
-                    placeholder={t.searchPlaceholder}
-                    className="w-full bg-transparent text-xs text-white border-none outline-none py-2 placeholder-slate-500"
-                  />
-                  <button 
-                    onClick={() => {
-                      onClose();
-                      onNavigateToTab("explore");
-                    }} 
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center space-x-1 shrink-0 shadow-lg cursor-pointer"
-                  >
-                    <span>{t.searchBtn}</span>
-                  </button>
-                </div>
-
-                {/* Primary Call to Action buttons */}
-                <div className="flex flex-wrap gap-4 mt-8 justify-center relative z-10">
+                <div className="mt-10 flex gap-4">
                   <button
-                    onClick={() => {
-                      onClose();
-                      onNavigateToTab("explore");
-                    }}
-                    className="px-6 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white rounded-2xl text-xs font-black transition shadow-[0_4px_25px_rgba(6,182,212,0.25)] hover:shadow-[0_4px_35px_rgba(6,182,212,0.35)] active:scale-95 cursor-pointer"
+                    onClick={() => { onClose(); onNavigateToTab("explore"); }}
+                    className="px-8 py-4 bg-slate-950 text-white rounded-full text-sm font-semibold hover:bg-slate-800 transition shadow-lg shadow-slate-950/20"
                   >
                     {t.planJourneyBtn} →
-                  </button>
-                  <button
-                    onClick={() => setActiveSubTab("about_us")}
-                    className="px-6 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-2xl text-xs font-black transition active:scale-95 cursor-pointer"
-                  >
-                    {t.exploreDestBtn}
                   </button>
                 </div>
               </motion.div>
 
-              {/* STATS AREA FROM SCREENSHOT (IMPROVED DESIGNS) */}
-              <div className="bg-[#050C1E]/40 border border-white/5 rounded-[36px] p-8 space-y-6">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                  {stats.map((st, i) => (
-                    <div key={i} className="space-y-1.5 p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-blue-500/20 transition duration-300">
-                      <h4 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                        {st.value}
-                      </h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-snug">
-                        {st.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              {/* PREMIUM STATS AREA */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {stats.map((st, i) => (
+                  <div key={i} className="bg-white p-8 rounded-[32px] border border-slate-100 text-center shadow-sm">
+                    <h4 className="text-4xl font-extrabold text-slate-950 tracking-tight">{st.value}</h4>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-2">{st.label}</p>
+                  </div>
+                ))}
               </div>
+
 
               {/* 12-MODULE DYNAMIC BENTO GRID (THE COMPLETE CORE ECOSYSTEM LISTED OUT FULLY) */}
               <div className="space-y-6">
@@ -694,211 +609,338 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <motion.div 
+                  initial="hidden"
+                  whileInView="visible"
+                  variants={{
+                    visible: { transition: { staggerChildren: 0.1 } }
+                  }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
                   
                   {/* Card 1: Guide */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-blue-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}                
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-blue-900/30 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Users className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.guideSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.guideSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-blue-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Только сертифицированные специалисты" : "Only certified experts"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-blue-950/80 text-blue-400 border border-blue-500/20 rounded mt-4 w-max">Active Live</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-blue-900/30 text-blue-400 border border-blue-500/20 rounded mt-4 w-max">Active Live</span>
+                  </motion.div>
 
                   {/* Card 2: B2B Vendors */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-emerald-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-emerald-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-900/30 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Laptop className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.vendorSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.vendorSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-emerald-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Прямые B2B интеграции" : "Direct B2B integrations"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-emerald-950/80 text-emerald-400 border border-emerald-500/20 rounded mt-4 w-max">B2B Core</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-emerald-900/30 text-emerald-400 border border-emerald-500/20 rounded mt-4 w-max">B2B Core</span>
+                  </motion.div>
 
                   {/* Card 3: AI Roadmaps */}
-                  <div className="bg-slate-900/50 border border-blue-500/20 p-6 rounded-3xl shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer" onClick={() => setActiveSubTab("about_app")}>
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-blue-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    onClick={() => setActiveSubTab("about_app")}
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-4 shrink-0 cursor-pointer">
+                      <div className="w-10 h-10 rounded-xl bg-blue-900/30 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Compass className="w-5 h-5 animate-spin-slow" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide flex items-center gap-2">
                         {t.voiceSecTitle}
-                        <span className="text-[8px] bg-blue-500 text-white px-1 rounded">LIVE</span>
+                        <span className="text-[8px] bg-blue-900/50 text-blue-300 px-1 rounded">LIVE</span>
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.voiceSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-blue-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Запустить ИИ-Маршрутизатор" : "Open AI Router"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-blue-900 text-white border border-blue-500 rounded mt-4 w-max cursor-pointer">
-                      {localLang === "ru" ? "Запустить ИИ-Маршрутизатор" : localLang === "uz" ? "AI Marshrutizatorni ochish" : "Open AI Router"}
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-blue-900/30 text-blue-400 border border-blue-500/20 rounded mt-4 w-max cursor-pointer">
+                      {localLang === "ru" ? "Старт" : "Start"}
                     </span>
-                  </div>
+                  </motion.div>
 
                   {/* Card 4: B2B QR Coupon */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-purple-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer" onClick={() => setActiveSubTab("about_app")}>
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-purple-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    onClick={() => setActiveSubTab("about_app")}
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-purple-600/10 text-purple-400 border border-purple-500/20 flex items-center justify-center font-bold mb-4 shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-purple-900/30 text-purple-400 border border-purple-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <QrCode className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.dnaSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.dnaSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-purple-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Генерировать QR-Пропуск" : "Issue QR Voucher"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-purple-950/80 text-purple-400 border border-purple-500/20 rounded mt-4 w-max cursor-pointer">
-                      {localLang === "ru" ? "Генерировать QR-Пропуск" : localLang === "uz" ? "QR-Vaucherni olish" : "Issue QR Voucher"}
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-purple-900/30 text-purple-400 border border-purple-500/20 rounded mt-4 w-max cursor-pointer">
+                      {localLang === "ru" ? "QR-Пропуск" : "QR Voucher"}
                     </span>
-                  </div>
+                  </motion.div>
 
                   {/* Card 5: Cities database */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-amber-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-amber-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-amber-600/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-amber-900/30 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Globe className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.placesSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.placesSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-amber-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Уникальная база знаний" : "Unique knowledge base"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-amber-950/80 text-amber-400 border border-amber-500/20 rounded mt-4 w-max">100% Verified</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-amber-900/30 text-amber-400 border border-amber-500/20 rounded mt-4 w-max">100% Verified</span>
+                  </motion.div>
 
                   {/* Card 6: Cultural Tips */}
-                  <div className="bg-slate-900/50 border border-rose-500/20 p-6 rounded-3xl shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                    whileHover={{ scale: 1.03, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-rose-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-600/10 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold mb-4">
-                        <AlertTriangle className="w-5 h-5 text-rose-400" />
+                      <div className="w-10 h-10 rounded-xl bg-rose-900/30 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
+                        <AlertTriangle className="w-5 h-5" />
                       </div>
-                      <h4 className="font-bold text-sm text-rose-400 mb-2 font-mono uppercase tracking-wide flex items-center gap-1.5">
+                      <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.tipsSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.tipsSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-rose-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Важные правила поведения" : "Important etiquette rules"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-rose-950 text-rose-450 border border-rose-550 rounded mt-4 w-max">Dress Code & Rules</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-rose-900/30 text-rose-400 border border-rose-500/20 rounded mt-4 w-max">Dress Code & Rules</span>
+                  </motion.div>
 
                   {/* Card 7: Level Up Badges */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-indigo-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between" onClick={() => setActiveSubTab("about_us")}>
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-indigo-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
+                    onClick={() => setActiveSubTab("about_us")}
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold mb-4">
-                        <Award className="w-5 h-5 animate-pulse" />
+                      <div className="w-10 h-10 rounded-xl bg-indigo-900/30 text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
+                        <Award className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.badgeSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.badgeSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-indigo-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Достигай уровней" : "Reach tiers"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-indigo-950/80 text-indigo-400 border border-indigo-500/20 rounded mt-4 w-max cursor-pointer">Bronze, Silver, Gold</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-indigo-900/30 text-indigo-400 border border-indigo-500/20 rounded mt-4 w-max">Bronze, Silver, Gold</span>
+                  </motion.div>
 
                   {/* Card 8: B2B Coupons */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-yellow-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-yellow-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-yellow-600/10 text-yellow-400 border border-yellow-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-yellow-900/30 text-yellow-400 border border-yellow-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Gift className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.couponSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.couponSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-yellow-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Эксклюзивные предложения" : "Exclusive offers"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-yellow-950/80 text-yellow-400 border border-yellow-500/20 rounded mt-4 w-max">EXCLUSIVE CODES</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-yellow-900/30 text-yellow-400 border border-yellow-500/20 rounded mt-4 w-max">EXCLUSIVE CODES</span>
+                  </motion.div>
 
                   {/* Card 9: Referral system */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-cyan-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-cyan-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-cyan-600/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-900/30 text-cyan-400 border border-cyan-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Share2 className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.referralSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.referralSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-cyan-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Зарабатывай бонусы" : "Earn bonuses"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-cyan-950/80 text-cyan-400 border border-cyan-500/20 rounded mt-4 w-max">Refer & Earn 20%</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-cyan-900/30 text-cyan-400 border border-cyan-500/20 rounded mt-4 w-max">Refer & Earn 20%</span>
+                  </motion.div>
 
                   {/* Card 10: Organic & Paid */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-teal-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-teal-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-teal-600/10 text-teal-400 border border-teal-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-teal-900/30 text-teal-400 border border-teal-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Sparkles className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.marketingSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.marketingSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-teal-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Глобальный масштаб" : "Global scaling"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-teal-950/80 text-teal-400 border border-teal-500/20 rounded mt-4 w-max">Global Growth</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-teal-900/30 text-teal-400 border border-teal-500/20 rounded mt-4 w-max">Global Growth</span>
+                  </motion.div>
 
                   {/* Card 11: Emergency SOS */}
-                  <div className="bg-rose-950/20 border border-rose-500/30 p-6 rounded-3xl shadow-xl transition-all duration-300 flex flex-col justify-between" onClick={() => setActiveSubTab("security")}>
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-rose-900/20 border border-rose-500/30 p-6 rounded-3xl hover:bg-rose-900/40 hover:border-rose-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    onClick={() => setActiveSubTab("security")}
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-bold mb-4 cursor-pointer relative">
-                        <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500"></span>
-                        </span>
-                        <Shield className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 rounded-xl bg-rose-900/30 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
+                        <Shield className="w-5 h-5" />
                       </div>
-                      <h4 className="font-bold text-sm text-rose-300 mb-2 font-mono uppercase tracking-wide flex items-center gap-1.5">
+                      <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.sosSecTitle}
                       </h4>
-                      <p className="text-xs text-rose-100 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.sosSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-rose-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Безопасность - приоритет" : "Safety first"}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-rose-600 text-white rounded mt-4 w-max cursor-pointer">Проверить SOS ЩИТ</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-rose-900/30 text-rose-400 border border-rose-500/20 rounded mt-4 w-max cursor-pointer">Проверить SOS ЩИТ</span>
+                  </motion.div>
 
                   {/* Card 12: Enterprise Stack */}
-                  <div className="bg-slate-900/50 border border-white/5 p-6 rounded-3xl hover:border-slate-500/20 shadow-xl transition-all duration-300 flex flex-col justify-between" onClick={() => setActiveSubTab("security")}>
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={{ scale: 1.05 }}
+                    className="group bg-slate-900/40 border border-white/5 p-6 rounded-3xl hover:bg-slate-800/60 hover:border-slate-500/30 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    onClick={() => setActiveSubTab("security")}
+                  >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-slate-600/10 text-slate-400 border border-slate-500/20 flex items-center justify-center font-bold mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-slate-900/30 text-slate-400 border border-slate-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Cpu className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
                         {t.architectureSecTitle}
                       </h4>
-                      <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                      <p className="text-xs text-slate-400 leading-relaxed font-semibold group-hover:text-slate-200 transition-colors">
                         {t.architectureSecDesc}
                       </p>
+                      <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
+                        <p className="text-xs text-slate-400 mt-2 font-mono italic">
+                           Zero Trust Architecture
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-slate-950/80 text-slate-400 border border-white/10 rounded mt-4 w-max cursor-pointer">Zero Trust Architecture</span>
-                  </div>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-slate-900/30 text-slate-400 border border-white/10 rounded mt-4 w-max cursor-pointer">Zero Trust Architecture</span>
+                  </motion.div>
 
                 </div>
-              </div>
 
             </motion.div>
           )}
@@ -1559,14 +1601,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
           )}
 
         </AnimatePresence>
-
       </main>
 
       {/* 3. DIGNIFIED FOOTER BANNER */}
-      <footer className="w-full bg-[#02050E] border-t border-white/5 mt-auto">
+      <footer className="w-full bg-[#02050E] border-t border-white/5">
         <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
           
-          <div className="bg-[#050C1E] border border-blue-500/10 text-white p-6 sm:p-10 rounded-[32px] flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+          <div className="bg-gradient-to-r from-blue-900/40 via-indigo-900/40 to-blue-900/40 border border-white/10 text-white p-10 sm:p-12 rounded-[48px] flex flex-col md:flex-row items-center justify-between gap-8 backdrop-blur-2xl shadow-2xl shadow-blue-500/20">
             <div className="space-y-1.5 text-center md:text-left max-w-xl">
               <h4 className="font-extrabold text-lg tracking-tight font-mono uppercase">{t.readyTitle}</h4>
               <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">{t.readyDesc}</p>
@@ -1593,13 +1634,10 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
             </div>
           </div>
 
-          <div className="text-center text-[10px] text-slate-500 font-mono tracking-wider pt-4">
-            {t.footerCredits}
-          </div>
-
         </div>
       </footer>
+</div>
 
-    </div>
+    </motion.div>
   );
 }

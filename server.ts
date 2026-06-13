@@ -81,6 +81,7 @@ app.use((req, res, next) => {
 
 // GET endpoint to retrieve active server performance and capacity metrics
 app.get("/api/server-status", (req, res) => {
+  console.log("DEBUG: /api/server-status endpoint hit");
   const isOverloaded = Date.now() < simulatedSpikeEndTime;
   // Live dynamic counter: oscillates realistically around 1380-1490 users
   const activeJitter = Math.floor(Math.sin(Date.now() / 15000) * 80) + 1410;

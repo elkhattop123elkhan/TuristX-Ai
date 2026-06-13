@@ -8,8 +8,9 @@
 }
 
 body {
-  background: linear-gradient(135deg, #fbf7fb 0%, #edf1fc 50%, #f6f8fd 100%);
+  background: #f8fafc; /* slate-50 */
   min-height: 100vh;
+  color: #0f172a; /* slate-900 */
 }
 
 /* Apple-style premium glassmorphism classes */
