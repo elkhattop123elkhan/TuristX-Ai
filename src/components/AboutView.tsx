@@ -940,6 +940,8 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                     <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-slate-900/30 text-slate-400 border border-white/10 rounded mt-4 w-max cursor-pointer">Zero Trust Architecture</span>
                   </motion.div>
 
+                </motion.div>
+
                 </div>
 
             </motion.div>
