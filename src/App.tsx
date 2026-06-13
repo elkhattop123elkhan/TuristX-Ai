@@ -308,7 +308,7 @@ function MainApp() {
               className="w-full max-w-sm bg-[#090f1e]/90 border border-white/10 backdrop-blur-xl rounded-[40px] p-10 shadow-[0_25px_50px_rgba(0,0,0,0.6)] text-center relative z-10"
             >
               <div className="mb-6">
-                <div className="w-16 h-16 bg-[#040813] border border-white/10 rounded-full inline-block shadow-lg shadow-blue-500/10 mb-3 overflow-hidden p-1 flex items-center justify-center">
+                <div className="w-16 h-16 bg-white border border-slate-200 rounded-full inline-block shadow-lg shadow-blue-500/10 mb-3 overflow-hidden p-1 flex items-center justify-center">
                   <img 
                     src={brandLogo} 
                     alt="TuristX AI Logo" 

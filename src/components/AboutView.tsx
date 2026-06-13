@@ -582,7 +582,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
         
         {/* Brand section */}
         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveSubTab("main")}>
-          <div className="relative w-10 h-10 rounded-full bg-white/10 border border-white/5 flex items-center justify-center overflow-hidden">
+          <div className="relative w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden">
             <img 
               src={brandLogo} 
               alt="TouristX AI Logo" 
