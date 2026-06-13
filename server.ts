@@ -121,6 +121,7 @@ const apiGeneralLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.path.includes("server-status"),
   message: { error: "Превышен лимит запросов. Пожалуйста, подождите 15 минут." }
 });
 

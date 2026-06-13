@@ -262,10 +262,14 @@ function MainApp() {
     }
   };
 
+  const isUserAuthenticated = !loading && user && !needsOnboarding && profile && profile.status !== "frozen";
+
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 overflow-x-hidden antialiased flex flex-col justify-between">
+    <div className={`min-h-screen overflow-x-hidden antialiased flex flex-col justify-between transition-all duration-300 ${
+      isUserAuthenticated ? "bg-neutral-50 text-neutral-900" : "bg-[#050814] text-white"
+    }`}>
       
-      {!loading && user && !needsOnboarding && profile && profile.status !== "frozen" ? (
+      {isUserAuthenticated ? (
         <div className="flex-grow w-full">
           {profile.role === "tourist" && <TouristView />}
           {profile.role === "guide" && <GuideView />}
@@ -273,7 +277,10 @@ function MainApp() {
           {profile.role === "admin" && <AdminView />}
         </div>
       ) : (
-        <main className="flex-grow flex items-center justify-center p-4">
+        <main className="flex-grow flex items-center justify-center p-4 relative overflow-hidden bg-[#050814]">
+          {/* Glowing Accents for strict elegant style */}
+          <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-indigo-500/5 rounded-full blur-[140px] pointer-events-none" />
           
           {/* LOADING STATE VIEW */}
           <AnimatePresence>
@@ -282,13 +289,13 @@ function MainApp() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="text-center space-y-4"
+                className="text-center space-y-4 relative z-10"
               >
                 <div className="relative w-16 h-16 mx-auto">
-                  <div className="absolute inset-0 border-4 border-blue-100 rounded-full"></div>
-                  <div className="absolute inset-0 border-t-4 border-blue-600 rounded-full animate-spin"></div>
+                  <div className="absolute inset-0 border-4 border-slate-800 rounded-full"></div>
+                  <div className="absolute inset-0 border-t-4 border-blue-500 rounded-full animate-spin"></div>
                 </div>
-                <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-widest">{t("loading")}</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{t("loading")}</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -298,24 +305,24 @@ function MainApp() {
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }} 
               animate={{ opacity: 1, scale: 1 }} 
-              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[60px] p-10 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 text-center"
+              className="w-full max-w-sm bg-[#090f1e]/90 border border-white/10 backdrop-blur-xl rounded-[40px] p-10 shadow-[0_25px_50px_rgba(0,0,0,0.6)] text-center relative z-10"
             >
               <div className="mb-6">
-                <div className="w-16 h-16 bg-white border border-neutral-100 rounded-2xl inline-block shadow-lg shadow-blue-500/15 mb-3 overflow-hidden p-1 flex items-center justify-center">
+                <div className="w-16 h-16 bg-[#040813] border border-white/10 rounded-full inline-block shadow-lg shadow-blue-500/10 mb-3 overflow-hidden p-1 flex items-center justify-center">
                   <img 
                     src={brandLogo} 
                     alt="TuristX AI Logo" 
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain rounded-full"
                     referrerPolicy="no-referrer"
                   />
                 </div>
-                <h2 className="font-extrabold text-2xl text-neutral-900 tracking-tight">TuristX <span className="text-blue-600 font-bold">AI</span></h2>
-                <p className="text-xs text-neutral-500 mt-1">{t("subtitle")}</p>
+                <h2 className="font-extrabold text-2xl text-white tracking-tight">TuristX <span className="text-blue-500 font-bold">AI</span></h2>
+                <p className="text-xs text-slate-400 mt-1">{t("subtitle")}</p>
               </div>
 
               {/* Autherrors display */}
               {(authError || syncError) && (
-                <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-xl text-left text-xs flex items-start space-x-2 border border-red-100">
+                <div className="mb-4 p-3 bg-red-950/40 text-red-400 rounded-xl text-left text-xs flex items-start space-x-2 border border-red-500/35">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{authError || syncError}</span>
                 </div>
@@ -324,7 +331,7 @@ function MainApp() {
               {/* GOOGLE SIGN IN */}
               <button 
                 onClick={signInWithGoogle}
-                className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-3 shadow-md hover:shadow-lg active:scale-[0.98]"
+                className="w-full py-3.5 bg-white hover:bg-slate-200 text-black rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-3 shadow-md hover:shadow-lg active:scale-[0.98] cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
                   <path d="M12.24 10.285V14.4h6.887C18.2 16.61 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.82 0 3.486.7 4.757 1.843l3.18-3.18C17.7 1.258 15.114 0 12.24 0c-6.075 0-11 4.925-11 11s4.925 11 11 11c5.684 0 10.536-4.05 11.233-9.5h-11.233z" />
@@ -334,40 +341,40 @@ function MainApp() {
 
               {/* DIVIDER */}
               <div className="my-5 flex items-center justify-center space-x-2">
-                <div className="h-[1px] bg-neutral-200 flex-grow"></div>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-neutral-400">{t("authByEmail") || "или по электронной почте"}</span>
-                <div className="h-[1px] bg-neutral-200 flex-grow"></div>
+                <div className="h-[1px] bg-white/10 flex-grow"></div>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">{t("authByEmail") || "или по электронной почте"}</span>
+                <div className="h-[1px] bg-white/10 flex-grow"></div>
               </div>
 
               {/* EMAIL/PASSWORD FORM */}
               <form onSubmit={handleEmailAuth} className="space-y-3 text-left">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-neutral-400">{t("enterEmail") || "Электронная почта (Email)"}</label>
+                  <label className="text-[10px] uppercase font-bold text-slate-400">{t("enterEmail") || "Электронная почта (Email)"}</label>
                   <input 
                     type="email" 
                     required
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
                     placeholder="company@domain.com"
-                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition placeholder-slate-600"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-neutral-400">{t("passwordTitle") || "Пароль"}</label>
+                  <label className="text-[10px] uppercase font-bold text-slate-400">{t("passwordTitle") || "Пароль"}</label>
                   <input 
                     type="password" 
                     required
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition placeholder-slate-600"
                   />
                 </div>
 
                 <button 
                   type="submit"
-                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4"
+                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-[20px] text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl active:scale-[0.98] mt-4 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{isRegistering ? (language === "ru" ? "Зарегистрироваться" : language === "uz" ? "Ro'yxatdan o'tish" : "Sign Up") : (t("loginBtn") || "Войти")}</span>
@@ -375,21 +382,21 @@ function MainApp() {
               </form>
 
               {/* TOGGLE METHOD */}
-              <div className="mt-4 text-xs text-neutral-500">
+              <div className="mt-4 text-xs text-slate-400">
                 {isRegistering ? (language === "ru" ? "Уже есть учетная запись?" : language === "uz" ? "Profil bormi?" : "Already have an account?") : (language === "ru" ? "Нет учетной записи?" : language === "uz" ? "Profil yo'qmi?" : "Don't have an account?")}{" "}
                 <button 
                   onClick={() => {
                     setIsRegistering(!isRegistering);
                     setAuthError(null);
                   }}
-                  className="text-blue-600 font-bold hover:underline"
+                  className="text-blue-400 font-bold hover:underline cursor-pointer"
                 >
                   {isRegistering ? (language === "ru" ? "Войти в систему" : language === "uz" ? "Tizimga kirish" : "Sign In") : (language === "ru" ? "Зарегистрироваться за 2 секунды" : language === "uz" ? "2 soniyada ro'yxatdan o'tish" : "Register in 2 seconds")}
                 </button>
               </div>
 
               {/* NOTICE BOX */}
-              <div className="mt-6 p-2.5 bg-blue-50/50 rounded-xl text-[10px] text-neutral-500 leading-normal text-left">
+              <div className="mt-6 p-3 bg-blue-950/30 border border-blue-500/20 rounded-xl text-[10px] text-slate-300 leading-normal text-left">
                 {language === "ru" ? (
                   <>💡 <strong>Совет для гидов:</strong> Регистрируйтесь с тем же Email, который внесен в базу. При первом входе система его найдет.</>
                 ) : language === "uz" ? (
@@ -406,78 +413,78 @@ function MainApp() {
             <motion.div 
               initial={{ opacity: 0, y: 15 }} 
               animate={{ opacity: 1, y: 0 }} 
-              className="w-full max-w-sm bg-white/80 backdrop-blur-xl rounded-[40px] p-8 shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 space-y-4 font-sans text-left"
+              className="w-full max-w-sm bg-[#090f1e]/90 border border-white/10 backdrop-blur-xl rounded-[40px] p-8 shadow-[0_25px_50px_rgba(0,0,0,0.6)] space-y-4 font-sans text-left text-white relative z-10"
             >
-              <div className="text-center pb-2 border-b select-none">
-                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-full inline-block mb-1">
+              <div className="text-center pb-2 border-b border-white/10 select-none">
+                <div className="p-2.5 bg-blue-950/65 text-blue-400 border border-blue-500/20 rounded-full inline-block mb-1">
                   <User className="w-6 h-6" />
                 </div>
-                <h3 className="font-extrabold text-neutral-950 text-sm leading-tight">{t("completeProfile")}</h3>
-                <p className="text-[11px] text-neutral-400 mt-0.5">{language === "ru" ? "Пожалуйста, внесите регистрационные данные в базу данных." : language === "uz" ? "Iltimos, profilingiz ma'lumotlarini to'ldiring." : "Please input profile verification details into database."}</p>
+                <h3 className="font-extrabold text-white text-sm leading-tight">{t("completeProfile")}</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">{language === "ru" ? "Пожалуйста, внесите регистрационные данные в базу данных." : language === "uz" ? "Iltimos, profilingiz ma'lumotlarini to'ldiring." : "Please input profile verification details into database."}</p>
               </div>
 
-              <div className="space-y-3.5 text-xs text-neutral-700">
+              <div className="space-y-3.5 text-xs text-slate-300">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-400">{t("firstName")}</label>
+                    <label className="text-[10px] uppercase font-bold text-slate-400">{t("firstName")}</label>
                     <input 
                       type="text" 
                       value={onbFirstName} 
                       onChange={(e) => setOnbFirstName(e.target.value)} 
                       placeholder={language === "ru" ? "Алиев" : language === "uz" ? "Aliev" : "Aliev"}
-                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
+                      className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition placeholder-slate-600"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-400">{t("lastName")}</label>
+                    <label className="text-[10px] uppercase font-bold text-slate-400">{t("lastName")}</label>
                     <input 
                       type="text" 
                       value={onbLastName} 
                       onChange={(e) => setOnbLastName(e.target.value)}
                       placeholder={language === "ru" ? "Элхан" : language === "uz" ? "Elxon" : "Elkhan"} 
-                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
+                      className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition placeholder-slate-600"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-400">{t("birthYear")}</label>
+                    <label className="text-[10px] uppercase font-bold text-slate-400">{t("birthYear")}</label>
                     <input 
                       type="number" 
                       value={onbYear} 
                       onChange={(e) => setOnbYear(Number(e.target.value))} 
-                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition"
+                      className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-400">{t("gender")}</label>
+                    <label className="text-[10px] uppercase font-bold text-slate-400">{t("gender")}</label>
                     <select 
                       value={onbGender} 
                       onChange={(e: any) => setOnbGender(e.target.value)}
-                      className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:outline-none transition"
+                      className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:outline-none text-white transition"
                     >
-                      <option value="male">{t("male")}</option>
-                      <option value="female">{t("female")}</option>
-                      <option value="other">{t("other")}</option>
+                      <option value="male" className="bg-slate-900">{t("male")}</option>
+                      <option value="female" className="bg-slate-900">{t("female")}</option>
+                      <option value="other" className="bg-slate-900">{t("other")}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-neutral-400">{t("phoneOrTelegram")}</label>
+                  <label className="text-[10px] uppercase font-bold text-slate-400">{t("phoneOrTelegram")}</label>
                   <input 
                     type="text" 
                     value={onbPhone} 
                     onChange={(e) => setOnbPhone(e.target.value)} 
                     placeholder="+99890XXXXXXX или @telegram"
-                    className="w-full bg-slate-50 border-transparent rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-white focus:outline-none transition"
+                    className="w-full bg-[#050813] border border-white/15 rounded-[20px] p-4 text-xs focus:ring-2 focus:ring-blue-500/50 focus:bg-[#040710] focus:outline-none text-white transition placeholder-slate-600"
                   />
                 </div>
 
                 {/* Onboarding automatic user registration info */}
-                <div className="p-3 bg-neutral-50 border border-neutral-150 rounded-2xl text-[11px] text-neutral-500 leading-normal flex items-start gap-2 select-none">
-                  <span className="w-1.5 h-1.5 bg-blue-600 rounded-full shrink-0 mt-1.5 font-sans"></span>
+                <div className="p-3 bg-blue-950/30 border border-blue-500/20 rounded-2xl text-[11px] text-slate-300 leading-normal flex items-start gap-2 select-none">
+                  <span className="w-1.5 h-1.5 bg-blue-400 rounded-full shrink-0 mt-1.5 font-sans"></span>
                   <span>
                     {language === "ru" ? (
                       <>Вы автоматически регистрируетесь как <strong>Путешественник (Tourist)</strong>. После регистрации разблокируются ИИ-маршруты, чаты и брони.</>
@@ -493,7 +500,7 @@ function MainApp() {
 
               <button 
                 onClick={handleOnboardingSubmit}
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold scale-active mt-2 transition"
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold scale-active mt-2 transition cursor-pointer"
               >
                 {t("completeOnboarding") || "Завершить регистрацию"}
               </button>

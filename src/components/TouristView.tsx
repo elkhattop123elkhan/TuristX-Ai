@@ -866,11 +866,11 @@ export default function TouristView() {
           {/* Logo Brand with original brandLogo image */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2.5 cursor-pointer" onClick={() => { setActiveTab("explore"); setIsAboutOpen(false); }}>
-              <div className="w-9 h-9 p-0.5 bg-white shadow-sm border border-neutral-100 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-9 h-9 p-0.5 bg-white shadow-sm border border-neutral-100 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                 <img 
                   src={brandLogo} 
                   alt="TuristX AI Logo" 
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain rounded-full"
                   referrerPolicy="no-referrer"
                 />
               </div>
@@ -1050,11 +1050,11 @@ export default function TouristView() {
       {activeTab === "explore" && (
         <header className="sticky top-4 z-40 flex md:hidden items-center justify-between px-5 py-3.5 bg-white/80 backdrop-blur-xl rounded-[24px] shadow-lg border border-white/60 max-w-4xl mx-auto w-[92%] transition-all duration-300">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 p-0.5 bg-white rounded-xl shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
+            <div className="w-9 h-9 p-0.5 bg-white rounded-full shrink-0 shadow-sm border border-neutral-100 flex items-center justify-center overflow-hidden">
               <img 
                 src={brandLogo} 
                 alt="TuristX AI Logo" 
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain rounded-full"
                 referrerPolicy="no-referrer"
               />
             </div>

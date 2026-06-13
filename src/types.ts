@@ -108,4 +108,13 @@ export interface TeamMemberType {
   titleSpecialty?: string;
   quote?: string;
   specialties?: string[];
+  titleSpecialtyRu?: string;
+  titleSpecialtyUz?: string;
+  titleSpecialtyEn?: string;
+  bioRu?: string;
+  bioUz?: string;
+  bioEn?: string;
+  quoteRu?: string;
+  quoteUz?: string;
+  quoteEn?: string;
 }

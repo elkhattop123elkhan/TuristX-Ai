@@ -314,11 +314,11 @@ export default function CompanyView() {
       {/* Brand Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-8 mt-12 px-8 border-b border-gray-200/40">
         <div className="flex items-center space-x-6">
-          <div className="w-16 h-16 p-2 bg-white rounded-[26px] shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
+          <div className="w-16 h-16 p-2 bg-white rounded-full shrink-0 shadow-lg shadow-black/5 border border-white/50 flex items-center justify-center overflow-hidden">
             <img 
               src={brandLogo} 
               alt="TuristX AI Logo" 
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain rounded-full"
               referrerPolicy="no-referrer"
             />
           </div>

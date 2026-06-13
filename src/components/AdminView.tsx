@@ -355,11 +355,11 @@ export default function AdminView() {
         {/* Header */}
         <div className="backdrop-blur-2xl bg-[#141822]/80 border border-neutral-800/60 rounded-[40px] p-8 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center space-x-6">
-            <div className="w-20 h-20 bg-neutral-800 rounded-[32px] shrink-0 border border-neutral-700/30 flex items-center justify-center overflow-hidden shadow-lg">
+            <div className="w-20 h-20 bg-neutral-800 rounded-full shrink-0 border border-neutral-700/30 flex items-center justify-center overflow-hidden shadow-lg">
               <img 
                 src={brandLogo} 
                 alt="TuristX Corporate Logo" 
-                className="w-full h-full object-contain p-2 filter brightness-110"
+                className="w-full h-full object-contain p-2 filter brightness-110 rounded-full"
                 referrerPolicy="no-referrer"
               />
             </div>

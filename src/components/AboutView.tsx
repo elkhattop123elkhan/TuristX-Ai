@@ -18,9 +18,15 @@ const DEFAULT_FALLBACK_TEAM: TeamMemberType[] = [
     name: "Aliev Elxan",
     role: "PRO LEAD DEVELOPER",
     activeBadge: "Software Craftsman",
-    titleSpecialty: "ASOSCHI, BOSH AI ARXITEKTORI VA DASTURCHI",
-    bio: "Проектирует интеллектуальные разговорные агентные системы, алгоритмы реального времени для картографии верстки, SOS шилды и высоко контрастный современный дизайн.",
-    quote: "Моя цель — превратить сложный, хаотичный процесс планирования путешествия в настоящее удовольствие, в котором технологии ИИ незаметно помогают на каждом шагу без навязчивого интерфейса.",
+    titleSpecialtyRu: "ОСНОВАТЕЛЬ, ГЛАВНЫЙ ИИ-АРХИТЕКТОР И РАЗРАБОТЧИК",
+    titleSpecialtyUz: "ASOSCHI, BOSH AI ARXITEKTORI VA DASTURCHI",
+    titleSpecialtyEn: "FOUNDER, LEAD AI ARCHITECT & SOFTWARE ENGINEER",
+    bioRu: "Проектирует интеллектуальные разговорные агентные системы, алгоритмы реального времени для картографии, шилды безопасности и высококонтрастный современный дизайн.",
+    bioUz: "Intellektual suhbatdosh agent tizimlarini, xaritalash, ma'lumotlar xavfsizligi va yuqori kontrastli zamonaviy dizayn algoritmlarini loyihalashtiradi.",
+    bioEn: "Designs conversational agent networks, real-time map compilation routing, advanced database security, and high-contrast premium UI.",
+    quoteRu: "Моя цель — превратить сложный, хаотичный процесс планирования путешествия в настоящее удовольствие, в котором технологии ИИ незаметно помогают без навязчивого интерфейса.",
+    quoteUz: "Mening maqsadim — murakkab va chalkash sayohat rejalashtirish jarayonini chinakam zavqqa aylantirishdir, bunda AI texnologiyalari buni sezdirmasdan amalga oshiradi.",
+    quoteEn: "My goal is to distill the complex, chaotic travel planning workload into effortless fun, where neural agent technologies guide users' pacing without annoying popups.",
     photoUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=240&h=240",
     specialties: [
       "Google Gemini Flash Integration",
@@ -35,9 +41,15 @@ const DEFAULT_FALLBACK_TEAM: TeamMemberType[] = [
     name: "Muhammadiyev Ozodbek",
     role: "CEO/FOUNDER",
     activeBadge: "Business Expert",
-    titleSpecialty: "RAHBAR VA STRATEG",
-    bio: "Управление бизнес-процессами, интеграции с B2B партнерами и продвижение платформы на международном уровне.",
-    quote: "Мы создаем будущее туризма сегодня, открывая новые возможности для развития бизнеса в сфере туризма в Центральной Азии.",
+    titleSpecialtyRu: "СОУЧРЕДИТЕЛЬ И СТРАТЕГ БИЗНЕС-ПРОЦЕССОВ",
+    titleSpecialtyUz: "RAHBAR VA STRATEG",
+    titleSpecialtyEn: "CO-FOUNDER & BUSINESS STRATEGIST",
+    bioRu: "Управление бизнес-процессами, интеграции с B2B партнерами и продвижение платформы на международном уровне.",
+    bioUz: "Moliya, hamkorlar tarmoqlari boshqaruvi va TouristX loyihalarini xalqaro miqyosda ommalashtirish bo'yicha mas'ul rahbar.",
+    bioEn: "Orchestrates direct B2B partnership deals, local tourism agency networks, and international scaling strategies.",
+    quoteRu: "Мы создаем будущее туризма сегодня, открывая новые возможности для развития бизнеса в сфере туризма в Центральной Азии.",
+    quoteUz: "Biz O'rta Osiyoda turizm biznesini rivojlantirish uchun yangi imkoniyatlar ochib, qulay sayohat jannatini barpo etyapmiz.",
+    quoteEn: "We build tomorrow's travel paradigm today, unveiling premium opportunities for local service merchants across Central Asia.",
     photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=240&h=240",
     specialties: [
       "B2B Partner Networks",
@@ -148,6 +160,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
   const [copiedCoupon, setCopiedCoupon] = useState(false);
   const [sosActive, setSosActive] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedScamId, setSelectedScamId] = useState<"taxi" | "restaurant" | "guide">("taxi");
 
   const [dynamicTeam, setDynamicTeam] = useState<TeamMemberType[]>([]);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -307,7 +320,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       mainTab: "Главная",
       aboutUsTab: "Экосистема B2B",
       aboutAppTab: "Локации и Фишки",
-      securityTab: "SOS & Безопасность",
+      securityTab: "Безопасность Данных & Обход Мошенничества",
       aboutTeamTab: "Наша Команда",
 
       // Hero Elements matching screenshot
@@ -361,8 +374,8 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       marketingSecTitle: "10. ORGANIC FLYWHEEL & PAID ADS",
       marketingSecDesc: "Автономное масштабирование бренда: коллаборация с ведущими тревел-блогерами, партнерские интеграции и точечный таргетинг в Google/FB для привлечения мирового трафика.",
 
-      sosSecTitle: "11. EMERGENCY SOS SHIELD -> Семейный гео-маяк",
-      sosSecDesc: "Безопасность превыше всего. В экстренной ситуации в горах или пустыне активируйте SOS: система разошлет точные координаты вашей семье и туристической полиции.",
+      sosSecTitle: "11. SECURITY & ANTI-FRAUD -> Безопасность данных и защита от мошенничества",
+      sosSecDesc: "Защита ваших данных правилами Firestore и мгновенная перепись подозрительных уличных уловок. Готовые сценарии обхода завышенных тарифов такси и поддельных сборов.",
 
       architectureSecTitle: "12. ENTERPRISE ARCHITECTURE -> Cloud Run & Firebase",
       architectureSecDesc: "Сверхнадежный бэкенд на Node.js, развернутый в Google Cloud Run, с изолированными правилами доступа Firestore, препятствующими утечке данных.",
@@ -387,7 +400,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       mainTab: "Asosiy",
       aboutUsTab: "B2B Ekotizim",
       aboutAppTab: "Lokatsiyalar va Qoidalar",
-      securityTab: "SOS va Xavfsizlik",
+      securityTab: "Ma'lumotlar xavfsizligi va firibgarlikdan himoya",
       aboutTeamTab: "Bizning Jamoa",
 
       // Hero Elements matching screenshot
@@ -441,8 +454,8 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       marketingSecTitle: "10. ORGANIC FLYWHEEL & PAID ADS",
       marketingSecDesc: "Brendni keng targ'ib qilish: taniqli bloggerlar bilan ishlash, Google va Instagramda yuqori sifatli global reklamalar tizimi.",
 
-      sosSecTitle: "11. EMERGENCY SOS SHIELD -> Favqulodda SOS yordam",
-      sosSecDesc: "Tog' yoki cho'llarda favqulodda vaziyat yuzaga kelsa, SOS tugmasini bosing. Tizim koordinatalaringizni oilangizga va turizm politsiyasiga yuboradi.",
+      sosSecTitle: "11. SECURITY & ANTI-FRAUD -> Ma'lumot xavfsizligi va firibgarlikka yo'l qo'ymaslik",
+      sosSecDesc: "Shaxsiy ma'lumotlaringizni Firestore qoidalari orqali himoyalari va shaffof bo'lmagan xizmat sharoitlaridan asrash hamda sayohatchini ko'cha firibgarliklaridan himoyalash.",
 
       architectureSecTitle: "12. ENTERPRISE ARCHITECTURE -> Cloud Run & Firebase",
       architectureSecDesc: "Google Cloud platformasining eng xavfsiz konteynerlarida joylashgan backend va Firestore ma'lumotlar izolatsiyasi qoidalari.",
@@ -467,7 +480,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       mainTab: "Main Desk",
       aboutUsTab: "B2B Ecosystem",
       aboutAppTab: "Destinations & Info",
-      securityTab: "SOS & Security Shield",
+      securityTab: "Data Safety & Anti-Fraud Shield",
       aboutTeamTab: "Our Team",
 
       // Hero Elements matching screenshot
@@ -521,8 +534,8 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
       marketingSecTitle: "10. MARKETING CHANNELS & PROMO",
       marketingSecDesc: "Growth flywheel driven by travel bloggers, persistent word-of-mouth networks, organic socials, and targeted paid Google & Meta advertising campaigns.",
 
-      sosSecTitle: "11. EMERGENCY SOS SHIELD -> Family Geo-Beacon",
-      sosSecDesc: "Uncompromising safety. In case of emergency while trekking, tap SOS to immediately transmit your live coordinate packet to your family and tourist police.",
+      sosSecTitle: "11. SECURITY & ANTI-FRAUD -> Data Safety & Anti-Fraud Shield",
+      sosSecDesc: "Secure Firestore database isolation rules and structured guides on how to bypass street scams, false dining taxes, and inflated local transport rates.",
 
       architectureSecTitle: "12. SECURE ENTERPRISE LAYER -> GCP & Firebase",
       architectureSecDesc: "High-performance Node.js instances deployed on serverless Google Cloud Run containers fortified with Firestore rules that prevent unauthorized data reads.",
@@ -561,19 +574,19 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
     >
       
       {/* GLOWING DYNAMIC BACKGROUND ACCENTS */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-100/40 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-100/40 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[160px] pointer-events-none" />
 
       {/* 1. PROFESSIONAL LUXURIOUS SYSTEM NAV BAR */}
       <header className="sticky top-0 z-50 bg-[#05060b]/80 backdrop-blur-xl border-b border-white/10 px-6 sm:px-10 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
         
         {/* Brand section */}
         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveSubTab("main")}>
-          <div className="relative w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
+          <div className="relative w-10 h-10 rounded-full bg-white/10 border border-white/5 flex items-center justify-center overflow-hidden">
             <img 
               src={brandLogo} 
               alt="TouristX AI Logo" 
-              className="w-7 h-7 object-contain"
+              className="w-7 h-7 object-contain rounded-full"
               referrerPolicy="no-referrer"
             />
           </div>
@@ -1154,11 +1167,11 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     whileHover={{ scale: 1.05 }}
-                    className="group bg-rose-900/20 border border-rose-500/30 p-6 rounded-3xl hover:bg-rose-900/40 hover:border-rose-500/50 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
+                    className="group bg-emerald-950/10 border border-emerald-500/20 p-6 rounded-3xl hover:bg-emerald-950/20 hover:border-emerald-500/40 shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer" 
                     onClick={() => setActiveSubTab("security")}
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-900/30 text-rose-400 border border-rose-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-900/30 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold mb-4 group-hover:scale-110 transition-transform">
                         <Shield className="w-5 h-5" />
                       </div>
                       <h4 className="font-bold text-sm text-white mb-2 font-mono uppercase tracking-wide">
@@ -1168,12 +1181,14 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                         {t.sosSecDesc}
                       </p>
                       <div className="h-0 group-hover:h-auto overflow-hidden transition-all duration-300">
-                        <p className="text-xs text-rose-400 mt-2 font-mono italic">
-                           {localLang === "ru" ? "Безопасность - приоритет" : "Safety first"}
+                        <p className="text-xs text-emerald-400 mt-2 font-mono italic">
+                           {localLang === "ru" ? "Защита от фрода" : localLang === "uz" ? "Firibgarlikdan himoya" : "Anti-scam shield"}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-rose-900/30 text-rose-400 border border-rose-500/20 rounded mt-4 w-max cursor-pointer">Проверить SOS ЩИТ</span>
+                    <span className="text-[9px] uppercase font-mono px-2 py-0.5 bg-emerald-900/30 text-emerald-400 border border-emerald-500/20 rounded mt-4 w-max cursor-pointer">
+                      {localLang === "ru" ? "Щит Безопасности" : localLang === "uz" ? "Xavfsizlik qalqoni" : "Safety Shield"}
+                    </span>
                   </motion.div>
 
                   {/* Card 12: Enterprise Stack */}
@@ -1226,10 +1241,15 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />
                 <span className="text-[10px] uppercase font-mono font-black text-blue-400 tracking-widest px-3 py-1 bg-blue-900/40 border border-blue-500/30 rounded-full">B2B VENDORS & LOCAL PARTNERSHIPS</span>
                 <h3 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight max-w-2xl font-mono uppercase">
-                  Прозрачная B2B Экосистема Поставщиков
+                  {localLang === "ru" ? "Прозрачная B2B Экосистема Поставщиков" : localLang === "uz" ? "Shaffof B2B hamkorlik ekotizimi" : "Transparent B2B Vendor Ecosystem"}
                 </h3>
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-semibold max-w-3xl">
-                  TouristX.ai соединяет местных организаторов напрямую с туристом. Каждая финансовая транзакция изолирована, сертифицирована, а оплата чаевых жестко зафиксирована в сервисной надбавке — никаких скрытых комиссий гида или водителя.
+                  {localLang === "ru" 
+                    ? "TouristX.ai соединяет местных организаторов напрямую с туристом. Каждая финансовая транзакция изолирована, сертифицирована, а оплата чаевых жестко зафиксирована в сервисной надбавке — никаких скрытых комиссий гида или водителя."
+                    : localLang === "uz"
+                    ? "TouristX.ai mahalliy turoperatorlarni bevosita sayyoh bilan bog'laydi. Har bir moliyaviy tranzaksiya xavfsiz, sertifikatlangan, xizmat haqi esa belgilangan — mutlaqo yashirin komissiyalarsiz."
+                    : "TouristX.ai connects local tour organizers directly with tourists. Every financial transaction is isolated and certified, and service tips are firmly embedded in the receipt with zero hidden extra fees."
+                  }
                 </p>
               </div>
 
@@ -1238,8 +1258,17 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <div className="absolute top-0 right-0 p-3 text-[10px] font-mono text-emerald-400 border border-emerald-500/20 bg-emerald-950/50 rounded-lg">Interactive Portal</div>
                 
                 <div className="space-y-2">
-                  <h4 className="text-xl font-bold text-white font-mono uppercase">Эксклюзивный Сервисный Тьер Путешественника</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed font-semibold">Нажмите на карточку любого статуса ниже, чтобы активировать персональные B2B купоны для бронирования отелей и ресторанов:</p>
+                  <h4 className="text-xl font-bold text-white font-mono uppercase">
+                    {localLang === "ru" ? "Эксклюзивный Сервисный Тьер Путешественника" : localLang === "uz" ? "Eksklyuziv sayohatchi imtiyozlari darajasi" : "Exclusive Traveler Service Loyalty Tier"}
+                  </h4>
+                  <p className="text-xs text-slate-400 leading-relaxed font-semibold">
+                    {localLang === "ru" 
+                      ? "Нажмите на карточку любого статуса ниже, чтобы активировать персональные B2B купоны для бронирования отелей и ресторанов:"
+                      : localLang === "uz"
+                      ? "Mehmonxonalar va restoranlarni band qilish uchun shaxsiy B2B kuponlarini faollashtirish uchun quyidagi istalgan daraja ustiga bosing:"
+                      : "Tap on any loyalty badge below to activate your custom B2B partner coupons for hotel and dining reservations:"
+                    }
+                  </p>
                 </div>
 
                 {/* Level Tabs selector */}
@@ -1247,9 +1276,18 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                   {(["bronze", "silver", "gold"] as const).map((tier) => {
                     const isSelected = loyaltyTier === tier;
                     const tierMeta = {
-                      bronze: { label: "Bronze Badge", bg: "bg-amber-800/20 border-amber-500/30 text-amber-300" },
-                      silver: { label: "Silver Badge", bg: "bg-slate-500/20 border-slate-400/30 text-slate-300" },
-                      gold: { label: "Gold Prestige", bg: "bg-yellow-600/20 border-yellow-400/50 text-yellow-300 shadow-[0_0_15px_rgba(234,179,8,0.2)]" }
+                      bronze: { 
+                        label: localLang === "ru" ? "Бронзовый статус" : localLang === "uz" ? "Bronza maqomi" : "Bronze Badge", 
+                        bg: "bg-amber-800/20 border-amber-500/30 text-amber-300" 
+                      },
+                      silver: { 
+                        label: localLang === "ru" ? "Серебряный статус" : localLang === "uz" ? "Kumush maqomi" : "Silver Badge", 
+                        bg: "bg-slate-500/20 border-slate-400/30 text-slate-300" 
+                      },
+                      gold: { 
+                        label: localLang === "ru" ? "Золотой Престиж" : localLang === "uz" ? "Oltin nufuzi" : "Gold Prestige", 
+                        bg: "bg-yellow-600/20 border-yellow-400/50 text-yellow-300 shadow-[0_0_15px_rgba(234,179,8,0.2)]" 
+                      }
                     };
                     return (
                       <button
@@ -1279,20 +1317,34 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                     <div className="space-y-3">
                       <span className="text-[10px] uppercase font-mono text-cyan-400 tracking-wider font-extrabold">АКТИВНЫЕ ПРИВИЛЕГИИ / TIERS ACTION</span>
                       <h5 className="text-base font-extrabold text-white uppercase font-mono">
-                        {loyaltyTier === "bronze" && "🥉 Бронзовый статус: Начало пути"}
-                        {loyaltyTier === "silver" && "🥈 Серебряный статус: Опытный Странник"}
-                        {loyaltyTier === "gold" && "👑 Золотой статус: Престижный Шелковый Мастер"}
+                        {loyaltyTier === "bronze" && (localLang === "ru" ? "🥉 Бронзовый статус: Начало пути" : localLang === "uz" ? "🥉 Bronza maqomi: Yo'lning boshlanishi" : "🥉 Bronze Tier: The Journey Begins")}
+                        {loyaltyTier === "silver" && (localLang === "ru" ? "🥈 Серебряный статус: Опытный Странник" : localLang === "uz" ? "🥈 Kumush maqomi: Tajribali sayohatchi" : "🥈 Silver Tier: Experienced Nomad")}
+                        {loyaltyTier === "gold" && (localLang === "ru" ? "👑 Золотой статус: Престижный Шелковый Мастер" : localLang === "uz" ? "👑 Oltin maqomi: Nufuzli ipak yo'li ustasi" : "👑 Gold Tier: Prestige Silk Road Master")}
                       </h5>
                       <p className="text-xs text-slate-300 font-semibold leading-relaxed">
-                        {loyaltyTier === "bronze" && "Скидка 5% на первые бронирования, доступ к интерактивным картам и базовому ИИ планировщику маршрутов от Gemini. Возможность генерации карточки достижений."}
-                        {loyaltyTier === "silver" && "Скидка до 12% во всех партнерских чайных домах Самарканда и Бухары. Безлимитный доступ к детализированным сезонным ИИ-маршрутам."}
-                        {loyaltyTier === "gold" && "Полный безлимитный VIP доступ к ИИ-планировщику с приоритетной поддержкой локальных гидов и генерацией B2B купонов со скидкой до 25% на люксовые туры."}
+                        {loyaltyTier === "bronze" && (
+                          localLang === "ru" ? "Скидка 5% на первые бронирования, доступ к интерактивным картам и базовому ИИ планировщику маршрутов от Gemini. Возможность генерации карточки достижений."
+                          : localLang === "uz" ? "Dastlabki buyurtmalar uchun 5% chegirma, interaktiv xaritalardan foydanalishtirish va Gemini modelidan boshlang'ich marshrut rejalashtiruvchisi."
+                          : "5% discount on early bookings, access to live navigation guides and Gemini base itinerary generator. Ability to download custom social media milestones."
+                        )}
+                        {loyaltyTier === "silver" && (
+                          localLang === "ru" ? "Скидка до 12% во всех партнерских чайных домах Самарканда и Бухары. Безлимитный доступ к детализированным сезонным ИИ-маршрутам."
+                          : localLang === "uz" ? "Samarqand va Buxorodagi barcha hamkor choyxonalarda 12% gacha chegirma. Batafsil mavsumiy AI-marshrutlariga cheksiz kirish."
+                          : "Up to 12% off inside any partner tea house in Bukhara or Samarkand. Unlimited access to deeper seasonal custom-tailored routes."
+                        )}
+                        {loyaltyTier === "gold" && (
+                          localLang === "ru" ? "Полный безлимитный VIP доступ к ИИ-планировщику с приоритетной поддержкой локальных гидов и генерацией B2B купонов со скидкой до 25% на люксовые туры."
+                          : localLang === "uz" ? "AI-rejalashtiruvchiga to'liq cheksiz VIP kirish, mahalliy gidlarning ustuvor yordami va hashamatli turlar uchun 25% gacha B2B kuponlar."
+                          : "Full unlimited VIP access to the AI route planner engine, priority customer care support with local guides, and up to 25% off luxury tours."
+                        )}
                       </p>
                     </div>
 
                     <div className="bg-slate-950/60 p-4 rounded-xl border border-white/5 space-y-3 flex flex-col justify-between">
                       <div>
-                        <span className="text-[9px] uppercase font-mono text-amber-400 font-extrabold block mb-1">ГЕНЕРИРУЕМЫЙ B2B КУПОН / PARTNER CODE</span>
+                        <span className="text-[9px] uppercase font-mono text-amber-400 font-extrabold block mb-1">
+                          {localLang === "ru" ? "ГЕНЕРИРУЕМЫЙ B2B КУПОН / PARTNER CODE" : localLang === "uz" ? "YARATILGAN B2B KUPON / PARTNER CODE" : "GENERATED B2B COUPON / PARTNER CODE"}
+                        </span>
                         <div className="text-xs font-mono text-white p-2.5 bg-slate-900 border border-white/10 rounded tracking-widest text-center">
                           {loyaltyTier === "bronze" && "TX_START_OFFER_5"}
                           {loyaltyTier === "silver" && "TX_SILVER_WANT_12"}
@@ -1300,8 +1352,13 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                         </div>
                       </div>
                       <div className="flex items-center justify-between text-[10px] text-slate-400">
-                        <span>Скидка B2B партнера: {loyaltyTier === "bronze" ? "5%" : loyaltyTier === "silver" ? "12%" : "25%"}</span>
-                        <span className="text-emerald-400 font-bold font-mono">Активировано</span>
+                        <span>
+                          {localLang === "ru" ? "Скидка B2B партнера: " : localLang === "uz" ? "B2B hamkor chegirmasi: " : "B2B Partner Discount: "}
+                          {loyaltyTier === "bronze" ? "5%" : loyaltyTier === "silver" ? "12%" : "25%"}
+                        </span>
+                        <span className="text-emerald-400 font-bold font-mono">
+                          {localLang === "ru" ? "Активировано" : localLang === "uz" ? "Faol" : "Activated"}
+                        </span>
                       </div>
                     </div>
                   </motion.div>
@@ -1311,21 +1368,45 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
               {/* FAQ Accordion block */}
               <div className="bg-slate-900/40 rounded-[40px] border border-white/5 p-8 sm:p-12 space-y-8">
                 <div className="text-center space-y-2 max-w-2xl mx-auto">
-                  <span className="text-[10px] uppercase font-mono tracking-widest text-[#9A9A9A]">Информационный Центр</span>
-                  <h4 className="text-2xl font-black text-white tracking-tight font-mono uppercase">Барометр Знаний платформы</h4>
+                  <span className="text-[10px] uppercase font-mono tracking-widest text-[#9A9A9A]">
+                    {localLang === "ru" ? "Информационный Центр" : localLang === "uz" ? "Ma'lumot markazi" : "Knowledge Center"}
+                  </span>
+                  <h4 className="text-2xl font-black text-white tracking-tight font-mono uppercase">
+                    {localLang === "ru" ? "Барометр Знаний платформы" : localLang === "uz" ? "Platforma bilimlar ombori" : "Ecosystem FAQ & Knowledge Hub"}
+                  </h4>
                 </div>
 
                 <div className="space-y-3 max-w-3xl mx-auto">
-                  {([
-                    {
-                      q: "Обязан ли я платить чаевые гиду?",
-                      a: "Все государственные сборы, НДС и чаевые за обслуживание уже жестко включены в общую кассовую стоимость бронирования. Дополнительные требования чаевых на месте запрещены правилами платформы."
-                    },
-                    {
-                      q: "Каким образом защищены мои B2B купоны и скидки?",
-                      a: "Купоны привязаны к криптографическому токену вашего личного кабинета. Они верифицируются через API нашего сервера при считывании QR-кода у поставщика напрямую."
-                    }
-                  ]).map((item, idx) => {
+                  {(
+                    localLang === "ru" ? [
+                      {
+                        q: "Обязан ли я платить чаевые гиду?",
+                        a: "Все государственные сборы, НДС и чаевые за обслуживание уже жестко включены в общую кассовую стоимость бронирования. Дополнительные требования чаевых на месте запрещены правилами платформы."
+                      },
+                      {
+                        q: "Каким образом защищены мои B2B купоны и скидки?",
+                        a: "Купоны привязаны к криптографическому токену вашего личного кабинета. Они верифицируются через API нашего сервера при считывании QR-кода у поставщика напрямую."
+                      }
+                    ] : localLang === "uz" ? [
+                      {
+                        q: "Men gidga choychaqa to'lashim shartmi?",
+                        a: "Barcha davlat to'lovlari, QQS va xizmat ko'rsatish haqi bron qilishning umumiy qiymatiga kiritilgan. Shuning uchun qo'shimcha choychaqa talab qilish platforma qoidalari bilan taqiqlanadi."
+                      },
+                      {
+                        q: "Mening B2B kupon va chegirmalarim qanday himoyalangan?",
+                        a: "Kuponlar shaxsiy hisobingizdagi kriptografik tokenga bog'langan. Ular hamkorlar tomonidan QR-kod o'qilganda to'g'ridan-to'g'ri bizning serverimiz API orqali tekshiriladi."
+                      }
+                    ] : [
+                      {
+                        q: "Am I required to tip my live guide?",
+                        a: "No. All regional taxes, VAT, and standard service tips are strictly pre-embedded into the total package checkout receipt. Soliciting extra tips on-site goes against our community policy."
+                      },
+                      {
+                        q: "How are my B2B coupons and loyalty perks encrypted?",
+                        a: "They are bound to your secure workspace digital auth token. When merchants scan your QR code on-site, the token is verified in real-time through our backend API safely."
+                      }
+                    ]
+                  ).map((item, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
                       <div 
@@ -1658,7 +1739,7 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
             </motion.div>
           )}
 
-          {/* TAB 4: SOS RADAR & ZERO-TRUST SECURITY STANDARDS */}
+          {/* TAB 4: DATA PRIVACY & ANTI-FRAUD SYSTEMS */}
           {activeSubTab === "security" && (
             <motion.div
               key="security"
@@ -1670,62 +1751,187 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
             >
               
               <div className="text-center space-y-2 max-w-2xl mx-auto">
-                <span className="text-[10px] uppercase font-mono text-rose-400 tracking-widest px-3 py-1 bg-rose-950/50 border border-rose-500/25 rounded-full">EMERGENCY SOS & ENCRYPTED SECURITY</span>
-                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">Безопасность и Спасательный Щит SOS</h3>
-                <p className="text-xs sm:text-sm text-slate-400 font-semibold">Ваша физическая и цифровая защищенность — безусловный императив платформы TouristX.</p>
+                <span className="text-[10px] uppercase font-mono text-emerald-400 tracking-widest px-3 py-1 bg-emerald-950/50 border border-emerald-500/25 rounded-full">
+                  {localLang === "ru" ? "ЦИФРОВАЯ СЕКЬЮРИТИ & АНТИ-ФРОД" : localLang === "uz" ? "RAQAMLI MAXFIYLIK & FIRIBGARLIKDAN HIMOYA" : "DIGITAL SECURITY & ANTI-FRAUD"}
+                </span>
+                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">
+                  {localLang === "ru" ? "Безопасность Данных & Обход Мошенничества" : localLang === "uz" ? "Ma'lumotlar xavfsizligi va Firibgarlikdan Himoyalanish" : "Data Safety & Scam Avoidance"}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-400 font-semibold">
+                  {localLang === "ru" 
+                    ? "Ваша персональная конфиденциальность и финансовая безопасность — безусловный приоритет платформы TouristX.ai." 
+                    : localLang === "uz" 
+                    ? "Sizning shaxsiy va moliyaviy xavfsizligingiz — TouristX.ai platformasining mutloq ustuvorligidir." 
+                    : "Your private data, digital identity, and financial safety are the primary focus of TouristX.ai."}
+                </p>
               </div>
 
-              {/* INTERACTIVE SOS RADAR COMPONENT */}
-              <div className="p-8 bg-rose-950/10 border border-rose-500/25 rounded-[40px] space-y-6 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-3 text-[9px] font-mono text-rose-400 border border-rose-500/20 bg-rose-900/30 rounded-lg">LIVE BEACON</div>
+              {/* INTERACTIVE SCAM AVOIDANCE SIMULATOR */}
+              <div className="p-8 bg-slate-900/60 border border-white/5 rounded-[40px] space-y-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-3 text-[9px] font-mono text-emerald-400 border border-emerald-500/20 bg-[#051610] rounded-lg">AI ANTI-FRAUD SHIELD</div>
                 
                 <div className="max-w-2xl space-y-3">
-                  <h4 className="text-xl font-bold text-rose-300 font-mono uppercase">Экстренный SOS Гео-Шилд</h4>
+                  <h4 className="text-xl font-bold text-white font-mono uppercase">
+                    {localLang === "ru" ? "ИИ-Анализатор Обхода Мошенников" : localLang === "uz" ? "Firibgarlikni chetlab o'tish AI-Simulyatori" : "AI Scam Mitigation Analyzer"}
+                  </h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                     В случае экстренной внештатной ситуации (в горах Чимгана, пустыне или у каньонов), удерживайте кнопку SOS ниже. Система мгновенно сформирует защищенную зашифрованную ссылку, отправляя ваши точные GPS-координаты вашей семье, а также верифицированному отряду Туристической Полиции через спутниковое проксирование.
+                    {localLang === "ru"
+                      ? "Часто путешественники сталкиваются с местным оверпрайсингом и накрутками уличных дельцов. Выберите типичную ситуацию ниже, чтобы узнать, как платформа TouristX мгновенно блокирует фрод и полностью изолирует ваши личные данные:"
+                      : localLang === "uz"
+                      ? "Ko'pincha sayohatchilar asossiz qimmat xizmat ko'rsatishga duch kelishadi. TouristX tizimi qanday qilib ushbu holatlarni oldini olishi va ma'lumotlaringizni xavfsiz saqlashini bilish uchun bosing:"
+                      : "Travelers frequently encounter inflated tariffs and surprise surcharges. Click any typical traveler scenario below to witness how the TouristX ecosystem mitigates fraud and keeps your data strictly private:"}
                   </p>
                 </div>
 
-                <div className="flex flex-col md:flex-row items-center gap-8 pt-4">
-                  {/* Glowing SOS Pulse Circle */}
-                  <div className="shrink-0 flex items-center justify-center">
-                    <button
-                      onClick={() => setSosActive(!sosActive)}
-                      className={`w-32 h-32 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-300 select-none cursor-pointer relative ${
-                        sosActive 
-                          ? "bg-rose-600 border-rose-400 text-white animate-pulse shadow-[0_0_35px_rgba(239,68,68,0.6)]" 
-                          : "bg-slate-900 border-rose-500/30 text-rose-400 hover:border-rose-400"
-                      }`}
-                    >
-                      <Shield className="w-8 h-8 shrink-0 mb-1" />
-                      <span className="font-mono text-xs font-black tracking-widest uppercase">
-                        {sosActive ? "ACTIVE" : "SOS BUTTON"}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* SOS Radar Text output */}
-                  <div className="flex-1 w-full bg-slate-950/70 p-5 rounded-2xl border border-rose-500/10 h-32 flex flex-col justify-center">
-                    {sosActive ? (
-                      <motion.div 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
-                        className="space-y-1 text-xs text-rose-300 leading-relaxed font-mono"
+                {/* Scenario switcher buttons */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                  {(["taxi", "restaurant", "guide"] as const).map((scamId) => {
+                    const isSelected = selectedScamId === scamId;
+                    const meta = {
+                      taxi: { icon: "🚗", labelRu: "Уличные Такси", labelUz: "Ko'cha taksilari", labelEn: "Street Taxis" },
+                      restaurant: { icon: "🍽️", labelRu: "Ложные Чаевые", labelUz: "Yashirin choychaqa", labelEn: "Hidden Tips" },
+                      guide: { icon: "👤", labelRu: "Лже-Гиды", labelUz: "Soxta gidlar", labelEn: "Imposter Guides" }
+                    };
+                    return (
+                      <button
+                        key={scamId}
+                        onClick={() => setSelectedScamId(scamId)}
+                        className={`p-4 rounded-xl border text-left cursor-pointer transition duration-300 flex items-center space-x-3 ${
+                          isSelected 
+                            ? "bg-emerald-950/40 border-emerald-500 text-white shadow-lg shadow-emerald-500/5 ring-1 ring-emerald-500/30" 
+                            : "bg-slate-950/70 border-white/5 text-slate-400 hover:text-slate-200"
+                        }`}
                       >
-                        <p className="font-extrabold flex items-center gap-1.5 text-rose-400">
-                          <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block" />
-                          СИГНАЛ SOS РАЗВЕРНУТ ОФИЦИАЛЬНО!
-                        </p>
-                        <p className="text-[11px] text-slate-300">Местоположение: Чимганские горы • 41.2995° N, 69.2401° E • Точность +/- 12м.</p>
-                        <p className="text-[11px] text-slate-400">Данные успешно отправлены: 3 доверенным номерам семьи и полиции Узбекистана.</p>
-                      </motion.div>
-                    ) : (
-                      <p className="text-xs text-slate-500 italic text-center md:text-left">
-                        Красно-розовая кнопка находится в пассивном режиме ожидания. Нажмите для тестовой симуляции экстренной рассылки гео-ссылки.
-                      </p>
-                    )}
-                  </div>
+                        <span className="text-2xl">{meta[scamId].icon}</span>
+                        <div className="truncate">
+                          <span className="block text-[11px] font-mono font-bold uppercase tracking-wider">
+                            {localLang === "ru" ? meta[scamId].labelRu : localLang === "uz" ? meta[scamId].labelUz : meta[scamId].labelEn}
+                          </span>
+                          <span className="text-[9px] text-slate-500 font-mono">
+                            {localLang === "ru" ? "Анализировать" : localLang === "uz" ? "Tahlil" : "Analyze"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
+
+                {/* Output Details */}
+                <AnimatePresence mode="wait">
+                  {(() => {
+                    const sceneData = [
+                      {
+                        id: "taxi" as const,
+                        danger: {
+                          ru: "Уличные таксисты у вокзалов могут называть завышенные в 5-10 раз цены или резко увеличивать тариф в конце пути.",
+                          uz: "Vokzallardagi tasodifiy taksichilar narxni 5-10 barobargacha asossiz oshiradi va oxirida qo'shimcha haq talab qiladi.",
+                          en: "Street taxi drivers outside railway hubs often demand 5-10x the real fare or demand cash top-ups at the end of the trip."
+                        },
+                        solution: {
+                          ru: "Предоплаченные B2B трансферы. Стоимость поездки фиксируется в защищенной Firestore DB перед заказом, исключая доплату наличными водителям.",
+                          uz: "Oldindan to'langan B2B transport. Safar narxi buyurtmadan oldin Firestore tizimida aniq belgilanadi va ortiqcha to'lov so'ralmaydi.",
+                          en: "Pre-negotiated B2B Transfers. Ride prices are hardcapped inside our secure Firestore database on the cloud with zero cash exchange on site."
+                        },
+                        dataSafety: {
+                          ru: "Ваш точный маршрут замаскирован, а номер телефона скрыт от сторонних драйверов правилами безопасности БД.",
+                          uz: "Sizning aniq marshrutingiz va telefon raqamingiz haydovchidan butunlay yashiriladi va shifrlanadi.",
+                          en: "Your absolute route history is obfuscated, and your phone contact is fully insulated and hidden behind DB rules."
+                        }
+                      },
+                      {
+                        id: "restaurant" as const,
+                        danger: {
+                          ru: "Некоторые заведения в туристических переулках добавляют скрытые наценки в 20% или выдумывают 'туристический сбор' в чеке.",
+                          uz: "Ba'zi choyxona va kafelar yakuniy hisob varag'ida 20% gacha yashirin xizmat haqlari yoki sayyohlik yig'imi qo'shadi.",
+                          en: "Certain rogue restaurants might apply unannounced 20% surcharges or claim dynamic 'tourist taxes' upon checkout."
+                        },
+                        solution: {
+                          ru: "Бронируйте рестораны на платформе TouristX. Все чаевые и налоги уже прозрачно включены в итоговый B2B ваучер, гарантируя честность.",
+                          uz: "Restoranlarni TouristX platformasida band qiling. Barcha xizmat foizlari yakuniy vaucherga kiritilgan va muzokaralangan.",
+                          en: "Book via TouristX applet interface. Every single tax and service gratuity is pre-embedded and guaranteed in the digital voucher receipt."
+                        },
+                        dataSafety: {
+                          ru: "Оплата производится одной транзакцией без физической передачи платежной карты персоналу ресторана.",
+                          uz: "To'lovlar shaxsiy kartangizni xizmatchiga bermasdan, API to'lov tizimi orqali mutlaqo maxfiy tarzda o'tkaziladi.",
+                          en: "Process payments in one-click without handing out your raw credit card to restaurant servers directly."
+                        }
+                      },
+                      {
+                        id: "guide" as const,
+                        danger: {
+                          ru: "Нелицензированные гиды-самозванцы могут сообщать недостоверную информацию об истории и вести вас на дорогие лавки за откатами.",
+                          uz: "Sertifikatsiz va soxta gidlar noto'g'ri tarixiy hikoyalarni berishlari yoki sizni katta foizli do'konlarga olib borishlari mumkin.",
+                          en: "Unlicensed fraudulent guides might invent historic events or guide you into overpriced gift shops to claim backhanders."
+                        },
+                        solution: {
+                          ru: "Каждый гид TouristX проходит ручную аттестацию гос. лицензии. Финансовая сделка защищена смарт-контрактом платформы.",
+                          uz: "Bizdagi barcha gidlar davlat guvohnomalari bo'yicha qattiq tekshiriladi. Sayohatlar aqlli shartnomalar bilan himoyalangan.",
+                          en: "All active guides undergo state credential vetting. Each transaction is protected by automated SLA compliance."
+                        },
+                        dataSafety: {
+                          ru: "Персональные данные о вашем отеле изолированы правилами Firestore и скрыты от третьих лиц.",
+                          uz: "Sizning yashash joyingiz va rejalaringiz haqidagi ma'lumotlar Firestore qoidalari bilan uchinchi shaxslardan ajratilgan.",
+                          en: "Your hotel destination and current geolocations are strictly insulated using Firestore security sets."
+                        }
+                      }
+                    ];
+                    
+                    const item = sceneData.find(d => d.id === selectedScamId) || sceneData[0];
+                    return (
+                      <motion.div
+                        key={selectedScamId}
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.2 }}
+                        className="bg-[#030a14] border border-blue-500/10 p-6 rounded-2xl space-y-6"
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                          
+                          {/* Col 1: Danger warnings */}
+                          <div className="p-4 rounded-xl bg-rose-950/20 border border-rose-500/20 space-y-2">
+                            <div className="flex items-center space-x-2 text-rose-400">
+                              <AlertTriangle className="w-4 h-4 shrink-0" />
+                              <span className="text-[10px] uppercase font-mono font-black tracking-wider">
+                                {localLang === "ru" ? "⚠️ ОПАСНОСТЬ МОШЕННИЧЕСТВА" : localLang === "uz" ? "⚠️ FIRIBGARLIK XAVFI" : "⚠️ DETECTED TOURIST TRAP"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-300 leading-relaxed font-semibold">
+                              {item.danger[localLang]}
+                            </p>
+                          </div>
+
+                          {/* Col 2: TouristX Solution */}
+                          <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20 space-y-2">
+                            <div className="flex items-center space-x-2 text-emerald-400">
+                              <ShieldCheck className="w-4 h-4 shrink-0" />
+                              <span className="text-[10px] uppercase font-mono font-black tracking-wider">
+                                {localLang === "ru" ? "🛡️ БЕЗОПАСНЫЙ ОБХОД" : localLang === "uz" ? "🛡️ XAVFSIZ CHETLAB O'TISH" : "🛡️ TOURISTX REDIRECT"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-200 leading-relaxed font-semibold">
+                              {item.solution[localLang]}
+                            </p>
+                          </div>
+
+                          {/* Col 3: Under the hood data protection */}
+                          <div className="p-4 rounded-xl bg-blue-950/20 border border-blue-500/20 space-y-2">
+                            <div className="flex items-center space-x-2 text-blue-400">
+                              <Lock className="w-4 h-4 shrink-0" />
+                              <span className="text-[10px] uppercase font-mono font-black tracking-wider">
+                                {localLang === "ru" ? "🔒 ЗАЩИТА ЛИЧНЫХ ДАННЫХ" : localLang === "uz" ? "🔒 SHAXSIY MA'LUMOT HIMOYA" : "🔒 ZERO-KNOWLEDGE CYRPTO"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-200 leading-relaxed font-semibold">
+                              {item.dataSafety[localLang]}
+                            </p>
+                          </div>
+
+                        </div>
+                      </motion.div>
+                    );
+                  })()}
+                </AnimatePresence>
               </div>
 
               {/* Zero-Trust Security grids */}
@@ -1734,20 +1940,32 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                 <div className="bg-slate-900/40 border border-white/5 p-8 rounded-[32px] space-y-4 shadow-xl">
                   <div className="flex items-center gap-3">
                     <Lock className="w-5.5 h-5.5 text-emerald-400" />
-                    <h4 className="font-bold text-sm text-white font-mono uppercase">Строгая Изоляция Firestore Rules</h4>
+                    <h4 className="font-bold text-sm text-white font-mono uppercase">
+                      {localLang === "ru" ? "Строгая Изоляция Firestore Rules" : localLang === "uz" ? "Strict Firestore xavfsizlik qoidalari" : "Isolated Firestore Rule Protection"}
+                    </h4>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed font-semibold">
-                    Наш код базы данных защищен обновленными на стороне сервера правилами безопасности (Firestore Rules). Каждое бронирование, чат и персональная информация заблокированы: к ним не имеют доступа другие пользователи или гиды.
+                    {localLang === "ru" 
+                      ? "Наш код базы данных защищен обновленными на стороне сервера правилами безопасности (Firestore Rules). Каждое бронирование, чат и персональная информация заблокированы: к ним не имеют доступа другие пользователи или гиды."
+                      : localLang === "uz"
+                      ? "Ma'lumotlar ombori xavfsizlik qoidalari (Firestore Rules) bilan to'liq himoyalangan. Har bir buyurtma, chat va shaxsiy ma'lumotlar qat'iy yashirilgan: boshqalar bunga kira olmaydi."
+                      : "Our cloud storage stays highly insulated, secured by real-time Firestore server-side rule checks. Every booking detail, chat logs, and private transaction record is protected against third-party requests."}
                   </p>
                 </div>
 
                 <div className="bg-slate-900/40 border border-white/5 p-8 rounded-[32px] space-y-4 shadow-xl">
                   <div className="flex items-center gap-3">
                     <Server className="w-5.5 h-5.5 text-blue-400" />
-                    <h4 className="font-bold text-sm text-white font-mono uppercase">Безопасное Проксирование API</h4>
+                    <h4 className="font-bold text-sm text-white font-mono uppercase">
+                      {localLang === "ru" ? "Безопасное Проксирование API" : localLang === "uz" ? "Xavfsiz API proksilash" : "Secure API Proxying"}
+                    </h4>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed font-semibold">
-                    Ключ Google Gemini API полностью защищен на сервере GCP Cloud Run и никогда не пересылается на клиентское устройство, что минимизирует риски утечек и манипуляций.
+                    {localLang === "ru" 
+                      ? "Ключ Google Gemini API полностью защищен на сервере GCP Cloud Run и никогда не пересылается на клиентское устройство, что минимизирует риски утечек и манипуляций."
+                      : localLang === "uz"
+                      ? "Google Gemini API kalitlari har doim GCP Cloud Run serverida xavfsiz saqlanadi, bu esa noqonuniy foydalanish va ruxsatsiz yo'qotishlarni butunlay bartaraf etadi."
+                      : "Any sensitive environment keys, such as the Google Gemini API key, are securely processed on our dedicated GCP Cloud Run backend sandboxes, never touching the local browser runtime."}
                   </p>
                 </div>
 
@@ -1768,9 +1986,20 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
             >
               
               <div className="text-center space-y-2 max-w-xl mx-auto">
-                <span className="text-[10px] uppercase font-mono text-cyan-400 tracking-widest px-3 py-0.5 bg-cyan-950/50 border border-cyan-500/20 rounded-full">TEAM CREDENTIALS</span>
-                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">Наша Команда</h3>
-                <p className="text-xs sm:text-sm text-slate-400 font-semibold">Архитекторы, разработчики и эксперты, создающие будущее интерактивного туризма в Узбекистане.</p>
+                <span className="text-[10px] uppercase font-mono text-cyan-400 tracking-widest px-3 py-0.5 bg-cyan-950/50 border border-cyan-500/20 rounded-full">
+                  {localLang === "ru" ? "НАШИ ПРОФИЛИ & НАВЫКИ" : localLang === "uz" ? "HAMKOR BIOGRAFIYALAR" : "TEAM CREDENTIALS"}
+                </span>
+                <h3 className="text-3xl font-extrabold text-white tracking-tight font-mono uppercase">
+                  {localLang === "ru" ? "Наша Команда" : localLang === "uz" ? "Bizning Jamoamiz" : "Our Team"}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-400 font-semibold">
+                  {localLang === "ru" 
+                    ? "Архитекторы, разработчики и эксперты, создающие будущее интерактивного туризма в Узбекистане."
+                    : localLang === "uz"
+                    ? "O'zbekistonda interaktiv turizm kelajagini yaratayotgan me'morlar, dasturchilar va mutaxassislar."
+                    : "Architects, developers, and experts shaping the future of interactive travel across Uzbekistan."
+                  }
+                </p>
               </div>
 
               {/* Dynamic roster displayed in exquisite rectangular cards in a row / grid (Cubes) */}
@@ -1811,13 +2040,27 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                           
                           <div className="text-center">
                             <h4 className="font-extrabold text-base text-white font-mono leading-tight">{member.name}</h4>
-                            <p className="text-[9px] uppercase font-mono font-bold text-slate-400 tracking-wider mt-1">{member.role}</p>
+                            <p className="text-[9px] uppercase font-mono font-bold text-slate-400 tracking-wider mt-1">
+                              {localLang === "ru"
+                                ? (member.role === "PRO LEAD DEVELOPER" ? "ВЕДУЩИЙ РАЗРАБОТЧИК" : "ГЕНЕРАЛЬНЫЙ ДИРЕКТОР")
+                                : localLang === "uz"
+                                ? (member.role === "PRO LEAD DEVELOPER" ? "ETAKCHI DASTURCHI" : "RAGBAR / ASOSCHI")
+                                : member.role
+                              }
+                            </p>
                           </div>
 
                           {(member.activeBadge || member.id === "elxan_aliev") && (
                             <div className="inline-flex items-center space-x-1 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[9px] text-slate-400 font-mono">
                               <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-ping shrink-0" />
-                              <span>{member.activeBadge || "Software Craftsman"}</span>
+                              <span>
+                                {localLang === "ru"
+                                  ? (member.activeBadge === "Software Craftsman" ? "Ремесленник кода" : "Бизнес-эксперт")
+                                  : localLang === "uz"
+                                  ? (member.activeBadge === "Software Craftsman" ? "Kod ustasi" : "Biznes eksperti")
+                                  : (member.activeBadge || "Software Craftsman")
+                                }
+                              </span>
                             </div>
                           )}
                         </div>
@@ -1826,17 +2069,34 @@ export default function AboutView({ onClose, onNavigateToTab, currentLanguage, o
                         <div className="space-y-4">
                           <div className="space-y-2 text-center">
                             <span className="text-[10px] uppercase font-mono text-cyan-400 tracking-widest block font-black">
-                              {member.titleSpecialty || member.role.toUpperCase()}
+                              {localLang === "ru" 
+                                ? (member.titleSpecialtyRu || member.titleSpecialty || member.role.toUpperCase()) 
+                                : localLang === "uz" 
+                                ? (member.titleSpecialtyUz || member.titleSpecialty || member.role.toUpperCase()) 
+                                : (member.titleSpecialtyEn || member.titleSpecialty || member.role.toUpperCase())
+                              }
                             </span>
                             <p className="text-xs text-slate-300 leading-relaxed font-semibold">
-                              {member.bio || "Эксперт в сфере туризма и сервиса, содействующий развитию интеллектуальной платформы TouristX в Узбекистане."}
+                              {localLang === "ru" 
+                                ? (member.bioRu || member.bio || "Эксперт в сфере туризма и сервиса, содействующий развитию интеллектуальной платформы TouristX в Узбекистане.")
+                                : localLang === "uz"
+                                ? (member.bioUz || member.bio || "O'zbekistonda uchinchi tomon va sayyohlarni bog'lovchi TouristX intellektual tizimi eksperti.")
+                                : (member.bioEn || member.bio || "Expert guide scaling secure communication interfaces and dynamic travel agent networks.")
+                              }
                             </p>
                           </div>
 
-                          {member.quote && (
+                          {(member.quoteRu || member.quoteUz || member.quoteEn || member.quote) && (
                             <div className="bg-slate-950/60 border border-white/5 p-4 rounded-xl relative">
                               <p className="text-[11px] italic text-slate-300 leading-relaxed font-semibold">
-                                &ldquo;{member.quote}&rdquo;
+                                &ldquo;
+                                {localLang === "ru" 
+                                  ? (member.quoteRu || member.quote) 
+                                  : localLang === "uz" 
+                                  ? (member.quoteUz || member.quote) 
+                                  : (member.quoteEn || member.quote)
+                                }
+                                &rdquo;
                               </p>
                             </div>
                           )}
