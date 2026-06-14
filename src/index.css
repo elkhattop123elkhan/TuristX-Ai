@@ -73,9 +73,8 @@ body {
 }
 
 .tourist-portal-dark p,
-.tourist-portal-dark span:not(.text-blue-600):not(.text-indigo-650):not(.text-emerald-600):not(.text-rose-600):not(.text-amber-600),
-.tourist-portal-dark div:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-rose-500):not(.bg-emerald-500):not(.bg-amber-500) {
-  /* soft legible grey for paragraph contents in dark mode */
+.tourist-portal-dark span:not(.text-blue-600):not(.text-indigo-650):not(.text-emerald-600):not(.text-rose-600):not(.text-amber-600) {
+  color: #cbd5e1 !important;
 }
 
 .tourist-portal-dark .text-neutral-600,
