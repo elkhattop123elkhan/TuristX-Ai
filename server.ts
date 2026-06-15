@@ -248,6 +248,16 @@ app.post("/api/gemini/chat", chatRateLimiter, async (req, res) => {
       sanitizedContents.push({ role: item.role || "user", parts: sanitizedParts });
     }
 
+    // Ensure the Gemini chat sequence starts with a "user" role message.
+    // If the first message is from the "model", we remove it so the API does not throw a 400 validation error.
+    while (sanitizedContents.length > 0 && sanitizedContents[0].role !== "user") {
+      sanitizedContents.shift();
+    }
+
+    if (sanitizedContents.length === 0) {
+      return res.status(400).json({ error: "История сообщений пуста или не содержит запросов от пользователя." });
+    }
+
     const ai = getGeminiClient();
     let systemPrompt = 
       "You are 'TuristX AI', a professional travel tour planner and real-time smart travel assistant " +

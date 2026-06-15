@@ -16,7 +16,7 @@ export const HeroCarousel = () => {
   }, []);
 
   return (
-    <div className="absolute inset-0 w-full h-full -z-10 overflow-hidden">
+    <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
       {images.map((img, idx) => (
         <div
           key={idx}

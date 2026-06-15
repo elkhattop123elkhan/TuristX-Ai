@@ -796,7 +796,7 @@ export default function TouristView() {
         return;
       }
       
-      const responseText = (res.ok && data.text) ? data.text : t("aiError");
+      const responseText = (res.ok && data.text) ? data.text : (data.error ? `Ошибка ИИ: ${data.error}` : t("aiError"));
       
       setChatThreads(prev => prev.map(thread => {
         if (thread.id === activeThreadId) {
