@@ -17,6 +17,7 @@ import { TourType, BookingType, RoomType, MessageType, NewsAnnouncementType } fr
 // @ts-ignore
 import brandLogo from "../assets/images/brand_logo_turistx_1780685202289.png";
 import AboutView from "./AboutView";
+import { HeroCarousel } from "./HeroCarousel";
 
 // Helper to generate a unique gradient/color based on tour title
 const getTourGradient = (id: string, title: string) => {
@@ -363,12 +364,12 @@ export default function TouristView() {
   }, [chatThreads]);
 
   // Derived state for the currently active AI Chat
-  const activeThread = chatThreads.find(t => t.id === activeThreadId) || chatThreads[0] || {
+  const activeThread = chatThreads.find(thread => thread.id === activeThreadId) || chatThreads[0] || {
     id: "thread_default",
     title: "Диалог с гидом",
     messages: []
   };
-  const aiChat = activeThread.messages;
+  const aiChat = activeThread?.messages || [];
 
   // Real-time voice translator states
   const [interpreterLeftLang, setInterpreterLeftLang] = useState("Русский");
@@ -722,21 +723,22 @@ export default function TouristView() {
     // Add User prompt to the active thread immediately
     const updatedHistory = [...aiChat, { role: "user" as const, text: textPrompt }];
     
-    setChatThreads(prev => prev.map(t => {
-      if (t.id === activeThreadId) {
+    setChatThreads(prev => prev.map(thread => {
+      if (thread.id === activeThreadId) {
         // Dynamically name thread if it was empty/default name
-        const prefix = t.title.startsWith("Диалог ") ? "" : t.title;
-        const newTitle = t.messages.length <= 1 
+        const prefix = thread.title.startsWith("Диалог ") ? "" : thread.title;
+        const threadMessages = thread.messages || [];
+        const newTitle = threadMessages.length <= 1 
           ? (textPrompt.slice(0, 32) + (textPrompt.length > 32 ? "..." : ""))
-          : (prefix || t.title);
+          : (prefix || thread.title);
         return {
-          ...t,
+          ...thread,
           title: newTitle,
           messages: updatedHistory,
           updatedAt: new Date().toISOString()
         };
       }
-      return t;
+      return thread;
     }));
 
     setAiLoading(true);
@@ -749,13 +751,13 @@ export default function TouristView() {
 
       // Dynamically compile available system context for the model to browse and recommend from
       const platformContext = {
-        availableTours: tours.map(t => ({
-          title: t.title,
-          description: t.description,
-          durationDays: t.durationDays,
-          price: t.price,
-          startCity: t.startCity,
-          spotsLeft: t.spotsLeft
+        availableTours: tours.map(tourContext => ({
+          title: tourContext.title,
+          description: tourContext.description,
+          durationDays: tourContext.durationDays,
+          price: tourContext.price,
+          startCity: tourContext.startCity,
+          spotsLeft: tourContext.spotsLeft
         })),
         currentBookings: myBookings.map(b => ({
           tourName: b.tourName,
@@ -781,42 +783,42 @@ export default function TouristView() {
         setServerStatusTimeLeft(data.retryAfter || 5);
         setConcurrentUsers(data.concurrentUsers || 2048);
         // Put a message that server was overloaded
-        setChatThreads(prev => prev.map(t => {
-          if (t.id === activeThreadId) {
+        setChatThreads(prev => prev.map(thread => {
+          if (thread.id === activeThreadId) {
             return {
-              ...t,
+              ...thread,
               messages: [...updatedHistory, { role: "model" as const, text: "⚠️ Защита Anti-DDoS: Сервер временно перегружен. Пожалуйста, подождите 5 секунд." }],
               updatedAt: new Date().toISOString()
             };
           }
-          return t;
+          return thread;
         }));
         return;
       }
       
       const responseText = (res.ok && data.text) ? data.text : t("aiError");
       
-      setChatThreads(prev => prev.map(t => {
-        if (t.id === activeThreadId) {
+      setChatThreads(prev => prev.map(thread => {
+        if (thread.id === activeThreadId) {
           return {
-            ...t,
+            ...thread,
             messages: [...updatedHistory, { role: "model" as const, text: responseText }],
             updatedAt: new Date().toISOString()
           };
         }
-        return t;
+        return thread;
       }));
     } catch (e) {
       console.error("Gemini frontend error:", e);
-      setChatThreads(prev => prev.map(t => {
-        if (t.id === activeThreadId) {
+      setChatThreads(prev => prev.map(thread => {
+        if (thread.id === activeThreadId) {
           return {
-            ...t,
+            ...thread,
             messages: [...updatedHistory, { role: "model" as const, text: t("aiError") }],
             updatedAt: new Date().toISOString()
           };
         }
-        return t;
+        return thread;
       }));
     } finally {
       setAiLoading(false);
@@ -1325,6 +1327,7 @@ export default function TouristView() {
                 transition={{ type: "spring", damping: 20, stiffness: 100 }}
                 className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-8 md:p-14 text-white shadow-2xl flex flex-col items-center text-center border border-neutral-800"
               >
+                <HeroCarousel />
                 {/* Embedded Animated Neon Glow Spots */}
                 <div className="absolute top-0 right-0 w-[240px] h-[240px] bg-blue-600/20 rounded-full blur-[80px] pointer-events-none" />
                 <div className="absolute bottom-0 left-0 w-[240px] h-[240px] bg-indigo-600/10 rounded-full blur-[80px] pointer-events-none" />
